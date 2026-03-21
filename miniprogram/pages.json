@@ -1,0 +1,235 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^u-(.*)": "uview-ui/components/u-$1/u-$1.vue",
+			"^uni-(.*)": "@/components/uni-$1/uni-$1.vue",
+			"^nx-(.*)": "@/components/nx-$1/nx-$1.vue",
+			"myp-(.*)": "@/mypUI/myp-$1/myp-$1.vue",
+			"lb-tabbar-item": "@/components/lb-tabbar/lb-tabbar-item.vue"
+		}
+	},
+	"pages": [{
+			"path": "pages/tabbar/home",
+			"style": {
+				"navigationBarTitleText": "集采采",
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationBarTitleText": "集采采",
+				"enablePullDownRefresh": false
+			}
+
+		},
+
+
+		{
+			"path": "pages/tabbar/shopping",
+			"style": {
+				"navigationBarTitleText": "分类",
+				"enablePullDownRefresh": true,
+				"navigationStyle": "custom"
+			}
+
+
+		},
+		{
+			"path": "pages/tabbar/buycar",
+			"style": {
+				"navigationBarTitleText": "购物车",
+				"navigationStyle": "custom"
+			}
+		},
+
+		{
+			"path": "pages/tabbar/me",
+			"style": {
+				"navigationBarTitleText": "我的",
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
+				"enablePullDownRefresh": false
+			}
+		}
+	],
+	"subPackages": [{
+		"root": "public",
+		"pages": [{
+			"path": "pages/404",
+			"name": "404",
+			"style": {
+				"navigationBarTitleText": "出错啦"
+			}
+		}, {
+			"path": "smcodeLogin/smcodeLogin",
+			"style": {
+				"navigationBarTitleText": "验证码登陆",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "application/application",
+			"style": {
+				"navigationBarTitleText": "申请资料填写",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "search/search",
+			"style": {
+				"navigationBarTitleText": "搜索",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "application-result/application-result",
+			"style": {
+				"navigationBarTitleText": "提交成功",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "application-loading/application-loading",
+			"style": {
+				"navigationBarTitleText": "申请资料",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "detail/detail",
+			"style": {
+				"navigationBarTitleText": "",
+				"enablePullDownRefresh": false,
+				"navigationStyle": "custom"
+			}
+
+		}, {
+			"path": "submit/submit",
+			"style": {
+				"navigationBarTitleText": "订单确认",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "address/address",
+			"style": {
+				"navigationBarTitleText": "收货地址",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "order/order",
+			"style": {
+				"navigationBarTitleText": "我的订单",
+				"enablePullDownRefresh": true
+			}
+
+		}, {
+			"path": "order-detail/order-detail",
+			"style": {
+				"navigationBarTitleText": "订单详情",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "receiving/receiving",
+			"style": {
+				"navigationBarTitleText": "收货单",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "webView/webView",
+			"style": {
+				"navigationBarTitleText": "",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "storeInfo/storeInfo",
+			"style": {
+				"navigationBarTitleText": "门店资料",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "applyList/applyList",
+			"style": {
+				"navigationBarTitleText": "申请列表",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "setting/setting",
+			"style": {
+				"navigationBarTitleText": "设置",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "bannerWebView/bannerWebView",
+			"style": {
+				"navigationBarTitleText": "",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "received-pay/received-pay",
+			"style": {
+				"navigationBarTitleText": "支付货款",
+				"enablePullDownRefresh": false
+			}
+
+		}]
+	}],
+
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "通用模板",
+		"navigationBarBackgroundColor": "#fff",
+		"backgroundColor": "#F8F8F8"
+	},
+	"tabBar": {
+		"custom": false,
+		"color": "#b3b3b3",
+		"selectedColor": "#0099ff",
+		"borderStyle": "white",
+		"backgroundColor": "#fff",
+		"list": [{
+				"pagePath": "pages/tabbar/home",
+				"iconPath": "static/images/tabbar/home_1.png",
+				"selectedIconPath": "static/images/tabbar/home_0.png",
+				"text": "首页"
+			},
+
+			{
+				"pagePath": "pages/tabbar/shopping",
+				"iconPath": "static/images/tabbar/type_1.png",
+				"selectedIconPath": "static/images/tabbar/type_0.png",
+				"text": "分类"
+			},
+			{
+				"pagePath": "pages/tabbar/buycar",
+				"iconPath": "static/images/tabbar/shopping_1.png",
+				"selectedIconPath": "static/images/tabbar/shopping_0.png",
+				"text": "购物车"
+			},
+
+			{
+				"pagePath": "pages/tabbar/me",
+				"iconPath": "static/images/tabbar/mine_1.png",
+				"selectedIconPath": "static/images/tabbar/mine_0.png",
+				"text": "我的"
+			}
+		]
+	},
+	"usingComponents": {},
+	"condition": {
+		"current": 0,
+		"list": []
+	}
+}

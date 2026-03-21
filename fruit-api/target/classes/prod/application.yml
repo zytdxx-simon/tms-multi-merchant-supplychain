@@ -1,0 +1,181 @@
+server:
+  port: 18000
+
+spring:
+  profiles:
+    active: prod
+  datasource:
+    url: jdbc:mysql://172.18.0.1:36612/fruit?serverTimezone=Asia/Shanghai
+    username: root
+    password: 'Zyt8051639'
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-init-sql: set names utf8mb4
+  redis:
+    host: 172.18.0.1
+    port: 6379
+    password: Zyt8051639
+    timeout: 60000
+  servlet:
+    multipart:
+      max-request-size: 1024MB
+      max-file-size: 1024MB
+  http:
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true
+  #邮件
+  mail:
+    host: smtp.126.com
+    username: zytdxx_126@126.com
+    password: MSMOELSCSHONTSYH
+    port: 465
+    default-encoding: utf-8
+    properties:
+      mail:
+        host: smtp.126.com
+        transport:
+          protocol: smtp
+        smtp:
+          port: 465
+          socketFactory:
+            port: 465
+            class: javax.net.ssl.SSLSocketFactory
+            fallback: false
+          auth: true
+          starttls:
+            enable: false
+            required: true
+
+oss:
+  bucket: xianqinrong
+  end-point: oss-cn-beijing.aliyuncs.com
+  access-key-id: LTAI5t7KfDJQokGi25X6eHhY
+  access-key-secret: zrQASltZEK6jUPVPuFa3mntLpN01pq
+
+mybatis-plus:
+  mapper-locations: classpath:mybatis/mapper/*Mapping.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    local-cache-scope: statement
+
+jwt:
+  #过期时间为2天
+  expire-time: 31104000
+  #获取新token2小时后刷新新的token
+  refresh-interval: 31104000
+
+# 短信
+sms:
+  # 阿里云短信
+  dy:
+    access-key-id: LTAI5t7KfDJQokGi25X6eHhY
+    access-key-secret: zrQASltZEK6jUPVPuFa3mntLpN01pq
+  # 光云短信
+  gy:
+    send-msg-url: http://dxapi2.superboss.cc/sms/sendSms
+    # 营销短信
+    yx:
+      app-id: 123
+      secret: 123
+    # 行业(通知)短信
+    tz:
+      app-id: 123
+      secret: 123
+    # 验证码短信
+    yzm:
+      app-id: 123
+      secret: 123
+
+# 域名
+domain-host: https://fruit.qinrongyi.com
+
+#***支付的比例***，即预先支付多少就可以提交订单成功，是0-1之间的数字，0表示不需要支付预付款（但是需要另外算运费），1表示支付全款。0.5表示支付50%
+pay-rate: 1
+# 微信配置
+wx:
+  # 支付配置
+  pay:
+    #微信公众号或者小程序等的appid
+    app-id: wxe3de7811cccf9f38
+    #微信支付商户号
+    mch-id: 1633589751
+    #微信支付商户密钥
+    mch-key: QINRONGYI1234567qinrongyi1234567
+    #服务商模式下的子商户号
+    sub-mch-id:
+    # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）
+    key-path: "classpath:${spring.profiles.active}/cert/wxpay/apiclient_cert.p12"
+    # 运费支付回调地址
+    notify-url: ${domain-host}/wechat/notify
+    # 货款支付回调地址
+    goods-notify-url: ${domain-host}/wechat/goodsNotify
+    # 退款回调地址
+    refund-notify-url: ${domain-host}/wechat/refundNotify
+    # 理货单的退款回调地址
+    tally-sheet-refund-notify-url: ${domain-host}/wechat/tallySheetRefundNotify
+  # 公众号配置
+  mp:
+    use-redis: true
+    mp-config:
+      # 公众号的appid
+      app-id: wx700009b5206a05a7
+      # 公众号的appsecret
+      secret: d55301bb381da85355bc28ee0e93f45b
+      # 接口配置里的Token值
+      token: 123
+      # 接口配置里的EncodingAESKey值
+      aes-key: 123
+  # 小程序配置
+  miniapp:
+    use-redis: true
+    mp-config:
+      # 小程序的appid
+      app-id: wxe3de7811cccf9f38
+      # 小程序的appsecret
+      secret: cc9521406fa437e9529a347405b42025
+      # 接口配置里的Token值 暂时不用管 todo
+      token: 111
+      # 接口配置里的EncodingAESKey值 暂时不用管 todo
+      aesKey: 111
+      # 消息数据格式
+      msg-data-format: JSON
+  # 司机端小程序配置
+  driver-miniapp:
+    use-redis: true
+    mp-config:
+      # 小程序的appid
+      app-id: wx8f0b79f1704853a2
+      # 小程序的appsecret
+      secret: a4db5f97e7ec3f57a150c04abd744584
+      # 接口配置里的Token值 暂时不用管 todo
+      token: 111
+      # 接口配置里的EncodingAESKey值 暂时不用管 todo
+      aesKey: 111
+      # 消息数据格式
+      msg-data-format: JSON
+
+
+aliyun:
+  oss:
+    host: https://xianqinrong.oss-cn-beijing.aliyuncs.com
+
+work-time:
+  start-time: '07:00:00'
+  end-time: '23:59:59'
+
+#系统暂停下单时间，用于调整库存和价格，用在OrderServiceImpl orderPreCheck
+no-work-time:
+  start-time: '14:00:00'
+  end-time: '15:00:00'
+
+management:
+  endpoints:
+    web:
+      base-path: / #Actuator 2.0之前默认基础访问路径是"/"（则健康检查为“/heath”）,2.0之后默认访问路径是"/actuator" （则健康检查为“/actuator/heath”）。
+  endpoint:
+    health:
+      show-details: always #显示健康检查详细信息，默认为never，即不显示。
+

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "收款核对",
+  "usingComponents": {
+    "van-uploader": "@vant/weapp/uploader/index"
+  }
+}

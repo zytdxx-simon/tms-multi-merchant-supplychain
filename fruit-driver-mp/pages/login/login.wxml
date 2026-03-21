@@ -1,0 +1,10 @@
+<view class="login">
+  <image class="login_bg_image" src="../../assets/images/logo.png" />
+  <button class="login_btn" plain open-type="getPhoneNumber" bindgetphonenumber="getUserPhonenumber">本机号码一键登录</button>
+  <button class="login_btn_by_phone" plain bindtap="loginByPhoneCode">手机号验证登录</button>
+  <view class="login_agreement">
+    <image class="agree_icon" src="../../assets/images/agree.png" />
+    <view>登录即视为同意</view>
+    <view style="color: #299FFF;">《隆果仓助手用户隐私协议》</view>
+  </view>
+</view>

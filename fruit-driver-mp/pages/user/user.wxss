@@ -1,0 +1,106 @@
+.user {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+}
+.user .user_bg {
+  width: 100%;
+  height: 434rpx;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #FF6C0A 0%, #FFA847 80%, rgba(255, 175, 78, 0) 100%);
+}
+.user .user_bg .user_info {
+  display: flex;
+  align-items: center;
+  padding-top: 216rpx;
+  padding-left: 44rpx;
+}
+.user .user_bg .user_info .left_arrow {
+  width: 64rpx;
+  height: 55rpx;
+}
+.user .user_bg .user_info .middle_title {
+  position: absolute;
+  top: 48rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 48rpx;
+  font-size: 34rpx;
+  font-family: PingFangSC-Medium, PingFang SC;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 64rpx;
+}
+.user .user_bg .user_info .head_pic {
+  width: 136rpx;
+  height: 136rpx;
+  margin-right: 32rpx;
+  border-radius: 50%;
+}
+.user .user_bg .user_info .user_name {
+  font-size: 32rpx;
+  font-family: PingFangSC-Semibold, PingFang SC;
+  font-weight: 600;
+  line-height: 44rpx;
+  margin-bottom: 8rpx;
+}
+.user .user_bg .user_info .user_phone {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  font-size: 24rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  line-height: 32rpx;
+  text-align: left;
+}
+.user .menu {
+  padding: 0 24rpx;
+}
+.user .menu .menu_content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 116rpx;
+  border-bottom: 2rpx solid #EEEEEE;
+}
+.user .menu .menu_content .menu_content_item {
+  display: flex;
+  align-items: center;
+}
+.user .menu .menu_content .menu_content_item .left_icon {
+  width: 48rpx;
+  height: 48rpx;
+}
+.user .menu .menu_content .right_arrow {
+  width: 24rpx;
+  height: 48rpx;
+}
+.user .menu #button {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: #fff;
+  font-size: 28rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  color: #000000;
+  line-height: 32rpx;
+  border-bottom: 2rpx solid #EEEEEE;
+}
+.user .menu #button::after {
+  border: none;
+}
+.user .version_number {
+  position: absolute;
+  bottom: 80rpx;
+  width: 100%;
+  text-align: center;
+  height: 32rpx;
+  font-size: 28rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  color: #999999;
+  line-height: 32rpx;
+}

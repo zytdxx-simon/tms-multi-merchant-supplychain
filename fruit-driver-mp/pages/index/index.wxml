@@ -1,0 +1,54 @@
+<!--pages/index/index.wxml-->
+<view class="home">
+  <!-- 导航栏 -->
+  <nav-bar id="nav_bar">
+    <view slot="left" class="left_content" bindtap="handleToMyInfo">
+      <image class="head_pic" src="../../assets/images/logo.png" />
+    </view>
+    <view slot="center" class="center_content" bindtap="handleToSearch">
+      <input class="home_search_input" type="text" placeholder="搜索手机号/门店名称/送货单号" />
+    </view>
+    <view slot="right" class="right_content" bindtap="handCollectByScanCode">
+      <image class="scan_pic" src="../../assets/images/scan/scan_code.png" />
+      <view class="scan-name">采集</view>
+    </view>
+  </nav-bar>
+  <!-- tab切换 -->
+  <tabs id="tabs" tabs="{{tabs}}" bindtabClick="handleTabClick" />
+  <!-- 主体内容 -->
+  <block wx:if="{{false}}">
+    <image class="default_bg_image" src="../../assets/images/default.png" />
+    <view class="default_bg_text">没有发现送货单</view>
+  </block>
+  
+  <block wx:else>
+    <scroll-view scroll-y style="height: {{slideHeight}}px;" refresher-enabled  refresher-triggered="{{trigger}}"  bindrefresherrefresh="refresherrefresh">
+      <view class="order_filter_btn" wx:if="{{activeTab === 0}}">
+        <view 
+          bindtap="getWholeList" 
+          size="mini" 
+          class="btn_item {{activeBtn === 0 ? 'active_btn' : ''}}"
+        >全部</view>
+        <view 
+          bindtap="getToBeDeliveryList" 
+          size="mini" 
+          class="btn_item {{activeBtn === 1 ? 'active_btn' : ''}}"
+        >待配送</view>
+        <view 
+          bindtap="getDeliveryingList" 
+          size="mini" 
+          class="btn_item {{activeBtn === 2 ? 'active_btn' : ''}}"
+        >待送达</view>
+      </view>
+      <view class="order_list">
+        <order-item orderList="{{orderList}}" />
+      </view>
+      <view class="bottom_btn" bindtap="getBatchDelivery" hidden="{{activeTab !== 0 || activeBtn !== 1 || orderList.length === 0}}">
+        <view class="delivery_all">开始配送所有待配送订单</view>
+      </view>
+    </scroll-view>
+    
+  </block>
+    
+</view>
+  

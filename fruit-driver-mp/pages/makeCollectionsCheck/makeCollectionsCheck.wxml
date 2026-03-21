@@ -1,0 +1,37 @@
+<!--pages/makeCollectionsCheck/makeCollectionsCheck.wxml-->
+<view class="">
+  <view class="check_info">
+    <view class="check_info_content">
+      <view >送货单号：</view>
+      <view >{{tallySheet.tallySheetCode}}</view>
+    </view>
+    <view class="check_info_content">
+      <view style="margin-right:30rpx;">收件人：</view>
+      <view >{{tallySheet.storeContactName}}({{tallySheet.storeContactPhone}}){{tallySheet.storeName}}</view>
+    </view>
+    <view class="check_info_bottom">
+      <view class="" style="margin-right: 72rpx;">
+        <view class="check_name">应收商品货款(元)</view>
+        <view class="check_value">{{tallySheetDetail.actualRealPayAmount}}</view>
+      </view>
+      <view class="">
+        <view class="check_name">应收运费(元)</view>
+        <view class="check_value">
+          {{tallySheetDetail.needFreightAmount - tallySheetDetail.actualFreightAmount < 0 ? 0 : tallySheetDetail.needFreightAmount - tallySheetDetail.actualFreightAmount}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="check_main">
+    <view class="check_remark">
+      <view >备注</view>
+      <input style="width:80%;height:100%;" value="{{tallySheet.remark}}"></input>
+    </view>
+    <view class="check_image">
+      <view >图片佐证</view>
+      <van-uploader max-count="9" file-list="{{ fileList }}" bind:after-read="afterRead"  bind:delete="deleteImg" />
+    </view>
+    <view class="show_code_btn" bindtap="showCode">核对无误，确认送达</view>
+  </view>
+</view>

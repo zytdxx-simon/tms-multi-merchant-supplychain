@@ -1,0 +1,405 @@
+.delivery_order_details {
+  // 状态
+  .order_details_status {
+    width: 100%;
+    height: 112rpx;
+    background: linear-gradient(90deg, #FFB85B 0%, #FF822E 100%);
+    padding: 16rpx 0 18rpx 24rpx;
+    .status_name {
+      width: 100%;
+      height: 40rpx;
+      font-size: 28rpx;
+      font-family: PingFangSC-Medium, PingFang SC;
+      font-weight: 500;
+      color: #FFFFFF;
+      line-height: 40rpx;
+    }
+    .status_step {
+      // width: 216rpx;
+      height: 34rpx;
+      font-size: 24rpx;
+      font-family: PingFangSC-Regular, PingFang SC;
+      font-weight: 400;
+      color: #FFFFFF;
+      line-height: 34rpx;
+    }
+  }
+
+  // 个人基本信息
+  .order_details_info {
+    width: 100%;
+    height: 176rpx;
+    padding: 24rpx;
+    font-size: 24rpx;
+    font-family: PingFangSC-Regular, PingFang SC;
+    font-weight: 400;
+    color: #333333;
+    line-height: 32rpx;
+    .details_address {
+      height: 44rpx;
+      font-size: 32rpx;
+      font-family: PingFangSC-Medium, PingFang SC;
+      font-weight: 500;
+      line-height: 44rpx;
+      margin-bottom: 10rpx;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+    .details_user_info {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+    .detail_store {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10rpx;
+      .right_icon_content {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        .right_icon_item {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-left: 30rpx;
+        }
+      }
+    }
+  }
+
+  // 彩虹行
+  .color_line {
+    display: block;
+    width: 100%;
+    height: 8rpx;
+  }
+  .decoration_content {
+    width: 100%;
+    height: 20rpx;
+    background: #F6F6F6;
+  }
+
+  // 主体
+  .main_content {
+    padding: 24rpx;
+    padding-bottom: 40rpx;
+    // 备注 
+    .remark_title {
+      font-size: 24rpx;
+      font-family: PingFangSC-Regular, PingFang SC;
+      font-weight: 400;
+      color: #666666;
+      line-height: 34rpx;
+    }
+    .remark_content {
+      font-size: 26rpx;
+      font-family: PingFangSC-Medium, PingFang SC;
+      font-weight: 500;
+      color: #333333;
+      line-height: 36rpx;
+      margin-top: 10rpx;
+      margin-bottom: 24rpx;
+    }
+
+    // 主要内容
+    .main_content_box {
+      width: 100%;
+      // height: 1934rpx;
+      background: #FFFFFF;
+      box-shadow: 0rpx 4rpx 16rpx 0rpx rgba(0, 0, 0, 0.1);
+      border-radius: 8rpx;
+      // 总计
+      .top_content {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: space-between;
+        width: 100%;
+        padding: 24rpx;
+        padding-bottom: 0;
+        // height: 140rpx;
+        background: linear-gradient(90deg, #FAFAFA 0%, #F2F2F2 100%, #F2F2F2 100%);
+        text-align: left;
+        .top_content_item {
+          width: 33%;
+          // height: 88rpx;
+          padding: 0 0 24rpx 0;
+          .title {
+            height: 34rpx;
+            font-size: 24rpx;
+            font-family: PingFangSC-Regular, PingFang SC;
+            font-weight: 400;
+            color: #999999;
+            line-height: 34rpx;
+          }
+          .value {
+            height: 56rpx;
+            font-size: 40rpx;
+            font-family: PingFangSC-Semibold, PingFang SC;
+            font-weight: 600;
+            color: #333333;
+            line-height: 56rpx;
+          }
+        }
+      }
+      // 修改按钮部分
+      .change_content {
+        padding: 24rpx;
+        padding-bottom: 0;
+        .change_content_item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          height: 82rpx;
+          border-bottom: 2rpx solid #DDDDDD;
+          .change_tips {
+            font-size: 24rpx;
+            font-family: PingFangSC-Regular, PingFang SC;
+            font-weight: 400;
+            color: #F7505A;
+            line-height: 34rpx;
+          }
+          .change_btn {
+            width: 160rpx;
+            height: 48rpx;
+            background: #299FFF;
+            border-radius: 32rpx;
+            font-size: 24rpx;
+            font-family: PingFangSC-Regular, PingFang SC;
+            font-weight: 400;
+            color: #FFFFFF;
+            line-height: 48rpx;
+            text-align: center;
+          }
+        } 
+      }
+      // 商品列表
+      .goods_info_list {
+        padding: 24rpx;
+        padding-top: 0;
+        padding-bottom: 0;
+        .goods_info_list_item {
+          border-bottom: 2rpx solid #DDDDDD;
+          font-size: 28rpx;
+          font-family: PingFangSC-Medium, PingFang SC;
+          font-weight: 500;
+          color: #333333;
+          line-height: 40rpx;
+          padding-bottom: 24rpx;
+          margin-top: 24rpx;
+          .goods-title {
+            margin-bottom: 10rpx;
+          } 
+          .second_line {
+            display: flex;
+            justify-content: space-between;
+            font-family: PingFangSC-Regular, PingFang SC;
+            font-weight: 400;
+            color: #999999;
+            margin-bottom: 10rpx;
+          }
+          .third_line {
+            display: flex;
+            justify-content: space-between;
+            font-family: PingFangSC-Regular, PingFang SC;
+            font-weight: 400;
+            color: #999999;
+            margin-bottom: 10rpx;
+          }
+          .fourth_line {
+            display: flex;
+            justify-content: space-between;
+            color: #417F00;
+            .fourth_line_item {
+              flex: 1;
+            }
+            .change_input {
+              padding: 3rpx;
+              padding-left: 5rpx;
+              width: 50%;
+              border-radius: 8rpx;
+              margin-right: 10rpx;
+              border: 1px solid #666666;
+            }
+            .disbled_input {
+              width: 50%;
+              padding: 3rpx;
+              padding-left: 5rpx;
+              border-radius: 8rpx;
+              margin-right: 10rpx;
+              background-color: #DDDDDD;
+            }
+          }
+        }
+      }
+
+      // 商品结算
+      .goods_settlement {
+        padding: 40rpx 24rpx 0 24rpx;
+        .goods_settlement_content {
+          border-bottom: 2rpx solid #DDDDDD;
+          .settlement_line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 26rpx;
+            font-family: PingFangSC-Regular, PingFang SC;
+            font-weight: 400;
+            color: #333333;
+            line-height: 36rpx;
+            margin-bottom: 24rpx;
+          }
+        }
+      }
+
+      // 运费
+      .goods_freight {
+        padding: 24rpx;
+        padding-bottom: 0;
+        .goods_freight_des {
+          border-bottom: 2rpx solid #DDDDDD;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 26rpx;
+          font-family: PingFangSC-Regular, PingFang SC;
+          font-weight: 400;
+          color: #333333;
+          line-height: 36rpx;
+          padding-bottom: 24rpx;
+          .goods_freight_content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            .sigh {
+              width: 40rpx;
+              height: 40rpx;
+            }
+          }
+        }
+      }
+
+      // 额外信息
+      .service_time {
+        padding: 24rpx;
+        display: flex;
+        justify-content: space-between;
+        font-size: 26rpx;
+        font-family: PingFangSC-Regular, PingFang SC;
+        font-weight: 400;
+        color: #333333;
+        line-height: 36rpx;
+      }
+      .order_number {
+        padding: 0 24rpx;
+        display: flex;
+        justify-content: space-between;
+        font-size: 26rpx;
+        font-family: PingFangSC-Regular, PingFang SC;
+        font-weight: 400;
+        color: #333333;
+        line-height: 36rpx;
+        .copy_number {
+          display: flex;
+        }
+      }
+
+      // 操作
+      .oprate_content {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        padding: 0 24rpx;
+        font-size: 24rpx;
+        font-family: PingFangSC-Regular, PingFang SC;
+        font-weight: 400;
+        color: #666666;
+        margin-top: 40rpx;
+        .oprate_btn {
+          width: 160rpx;
+          height: 64rpx;
+          border-radius: 32rpx;
+          border: 2rpx solid #DDDDDD;
+          text-align: center;
+          padding: 12rpx 24rpx;
+          margin-bottom: 40rpx;
+          margin-left: 24rpx;
+        }
+        #button {
+          margin: 0;
+          padding: 0;
+          font-size: 24rpx;
+          font-family: PingFangSC-Regular, PingFang SC;
+          font-weight: 400;
+          color: #666666;
+          background-color: #fff;
+        }
+        #button::after {
+          border: 0;
+        }
+        .yellow {
+          color: #ffffff;
+          background: #FF822E;
+          border: 0;
+        }
+        .orange {
+          color: #ffffff;
+          background: #FF5148;
+          border: 0;
+        }
+      }
+    }
+  }
+
+  /* 遮罩弹框部分 */
+  // 运费说明
+  .freight_des {
+    position: relative;
+    width: 100%;
+    height: 712rpx;
+    background-color: #fff;
+    padding: 48rpx 44rpx 80rpx;
+    .close_icon {
+      position: absolute;
+      top: 20rpx;
+      right: 20rpx;
+      width: 36rpx;
+      height: 36rpx;
+      z-index: 99999;
+    }
+    .title {
+      width: 100%;
+      text-align: center;
+      font-size: 32rpx;
+      font-family: PingFangSC-Medium, PingFang SC;
+      font-weight: 500;
+      color: #333333;
+      line-height: 44rpx;
+      margin-bottom: 48rpx;
+    }
+    .table {
+      display: flex;
+      width: 100%;
+      text-align: center;
+      line-height: 72rpx;
+      .table_left {
+        flex: 1;
+      }
+      .table_right {
+        flex: 1;
+      }
+      .td {
+        height: 72rpx;
+        border-bottom: 1rpx solid #DDDDDD;
+        border-left: 1rpx solid #DDDDDD;
+      }
+      .light_color {
+        background: #F9F9F9;
+      }
+      .boder_right{
+        border-right: 1rpx solid #DDDDDD;
+      }
+    }
+  }
+  
+}

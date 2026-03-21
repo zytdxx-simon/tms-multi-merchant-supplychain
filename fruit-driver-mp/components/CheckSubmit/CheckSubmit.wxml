@@ -1,0 +1,48 @@
+<!--components/CheckSubmit/CheckSubmit.wxml-->
+<view class="check_submit_self">
+  <!-- 校核提交 -->
+  <van-dialog
+    use-slot
+    title="校核提交"
+    show="{{ showCheckSubmit }}"
+    show-cancel-button
+    confirm-button-text="确认提交"
+    cancel-button-text="点错了"
+    confirm-button-color="#FF5148"
+    before-close="{{beforeClose}}"
+    bind:confirm="handleSubmitCheck"
+  >     
+    <view class="check_submit">
+      <view class="top_content">
+        <view >送货单号</view>
+        <view >{{tallySheet.tallySheetCode}}</view>
+      </view>
+      <view class="top_content">
+        <view >运费</view>
+        <view >¥{{tallySheet.actualFreightAmount}}</view>
+      </view>
+      <view class="middle_content">
+        <view class="middle_content_item">
+          <view >预估商品合计</view>
+          <view >¥{{tallySheet.forecastRealPayAmount}}</view>
+        </view>
+        <view class="middle_content_item">
+          <view >差额</view>
+          <view >¥{{tallySheet.forecastRealPayAmount - tallySheet.actualRealPayAmount}}</view>
+        </view>
+        <view class="middle_content_item">
+          <view >商品校核总计</view>
+          <view >¥{{tallySheet.actualTotalAmount}}</view>
+        </view>
+        <view class="middle_content_item">
+          <view >商品校核总优惠</view>
+          <view >¥{{tallySheet.actualDiscountAmount}}</view>
+        </view>
+        <view class="middle_content_item">
+          <view style="font-weight: 500;">商品校核应收</view>
+          <view style="color: #FF822E;">¥{{tallySheet.actualRealPayAmount}}</view>
+        </view>
+      </view>
+    </view>
+  </van-dialog>
+</view>

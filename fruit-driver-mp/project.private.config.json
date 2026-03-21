@@ -1,0 +1,90 @@
+{
+  "setting": {},
+  "condition": {
+    "plugin": {
+      "list": []
+    },
+    "game": {
+      "list": []
+    },
+    "gamePlugin": {
+      "list": []
+    },
+    "miniprogram": {
+      "list": [
+        {
+          "name": "验证码登录",
+          "pathName": "pages/codeLogin/codeLogin",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "首页",
+          "pathName": "pages/index/index",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "搜索",
+          "pathName": "pages/searchIndex/searchIndex",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "登陆",
+          "pathName": "pages/login/login",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "采集结果",
+          "pathName": "pages/index/subPage/collectOrder/collectOrder",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "录入商品",
+          "pathName": "pages/index/subPage/collectGoods/collectGoods",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "扫码添加商品",
+          "pathName": "pages/index/subPage/collectGoods/collectGoods",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "我的",
+          "pathName": "pages/user/user",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "详情页",
+          "pathName": "pages/deliveryOrderDetails/deliveryOrderDetails",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "收款核对",
+          "pathName": "pages/makeCollectionsCheck/makeCollectionsCheck",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "收款结果",
+          "pathName": "pages/makeCollectionsCheck/subPage/CollectionResult/CollectionResult",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "打印绑定",
+          "pathName": "pages/deviceManage/deviceBind/deviceBind",
+          "query": "",
+          "scene": null
+        }
+      ]
+    }
+  }
+}

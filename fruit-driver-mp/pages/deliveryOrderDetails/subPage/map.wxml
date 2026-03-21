@@ -1,0 +1,14 @@
+<!--pages/deliveryOrderDetails/subPage/map.wxml-->
+<view>
+    <view class="map_container" style="width:100%;height:100%;"  wx:if="{{showMap}}">
+      <!-- <map 
+        markers="{{markers}}" 
+        class="map" 
+        name="" 
+        longitude="{{longitude}}" 
+        latitude="{{latitude}}" 
+        scale="10" 
+        show-location
+      ></map> -->
+    </view>
+</view>

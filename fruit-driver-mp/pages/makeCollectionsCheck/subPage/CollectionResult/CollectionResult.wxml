@@ -1,0 +1,24 @@
+<!--pages/makeCollectionsCheck/subPage/CollectionResult/CollectionResult.wxml-->
+<view class="colltect_content">
+  <view class="collect_result">
+    <image class="success_icon" src="../../../../assets/images/scan/scan_success.png"></image>
+    <view class="title">收款成功</view>
+    <view class="value">¥{{tallySheetDetail.actualRealPayAmount}}</view>
+  </view>
+  <view class="result_line_content" style="margin-top: 64rpx;">
+    <view class="label">送货单号：</view>
+    <view class="value">{{tallySheetDetail.tallySheetCode}}</view>
+  </view>
+  <view class="result_line_content">
+    <view class="label">收件人：</view>
+    <view class="value">{{tallySheetDetail.storeContactName}}({{tallySheetDetail.storeContactPhone}}){{tallySheetDetail.storeName}}</view>
+  </view>
+  <view class="result_line_content">
+    <view class="label">收款备注：</view>
+    <view class="value">{{tallySheetDetail.remark}}</view>
+  </view>
+  <view class="result_pic">
+
+  </view>
+  <view class="see_detail" bindtap="handleSeeDetail">查看详情</view>
+</view>

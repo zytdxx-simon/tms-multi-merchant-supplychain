@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "check-submit": "../../components/CheckSubmit/CheckSubmit"
+  }
+}

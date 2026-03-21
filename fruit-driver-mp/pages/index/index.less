@@ -1,0 +1,111 @@
+.home {
+  position: relative;
+  .left_content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    .head_pic {
+      width: 72rpx;
+      height: 72rpx;
+    }
+  }
+  .center_content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    .home_search_input {
+      width: 100%;
+      height: 72rpx;
+      text-align: left;
+      padding-left: 20rpx;
+      border-radius: 16rpx;
+      background-color: #F8F8F8;
+    }
+  }
+  .right_content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    .scan_pic {
+      width: 48rpx;
+      height: 48rpx;
+    }
+    .scan-name {
+      font-size: 20rpx;
+      font-family: PingFangSC-Regular, PingFang SC;
+      font-weight: 400;
+      color: #333333;
+      line-height: 28rpx;
+    }
+  }
+  // 默认背景
+  .default_bg_image {
+    position: absolute;
+    top: 436rpx;
+    left: 264rpx;
+    width: 212rpx;
+    height: 182rpx;
+
+  }
+  .default_bg_text {
+    position: absolute;
+    top: 720rpx;
+    left: 292rpx;
+    font-size: 24rpx;
+    font-family: PingFangSC-Regular, PingFang SC;
+    font-weight: 400;
+    color: #333333;
+    line-height: 34rpx
+  }
+  .order_filter_btn {
+    margin: 24rpx 24rpx 0rpx 24rpx;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    .btn_item {
+      width: 164rpx;
+      height: 64rpx;
+      margin: 0;
+      margin-right: 20rpx;
+      background: #F6F6F6;
+      border-radius: 8rpx;
+      font-size: 26rpx;
+      font-family: PingFangSC-Regular, PingFang SC;
+      font-weight: 400;
+      color: #666666;
+      line-height: 64rpx;
+      text-align: center;
+    }
+    .active_btn {
+      color: #FFFFFF;
+      background: #299FFF;
+    }
+  }
+  // 订单列表
+  .order_list {
+    padding: 24rpx;
+  }
+  .bottom_btn {
+    padding: 0 24rpx;
+    .delivery_all {
+      width: 702rpx;
+      height: 88rpx;
+      background: #FF822E;
+      border-radius: 8rpx;
+      font-size: 28rpx;
+      font-family: PingFangSC-Medium, PingFang SC;
+      font-weight: 500;
+      color: #FFFFFF;
+      line-height: 40rpx;
+      text-align: center;
+      line-height: 88rpx;
+    }
+  }
+}

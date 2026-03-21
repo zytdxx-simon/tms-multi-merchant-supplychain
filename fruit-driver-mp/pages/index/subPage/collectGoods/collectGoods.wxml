@@ -1,0 +1,60 @@
+<!--pages/index/subPage/collectGoods/collectGoods.wxml-->
+<view class="collect_goods">
+  <!-- 扫码添加商品 -->
+  <block wx:if="{{true}}">
+    <view class="goods_content">
+      <view class="goods_top_content">
+        <image class="goods_image" src="{{tallySheetSingleDetail.goodsImg}}" />
+        <view class="goods_des">
+          <view class="goods_name">{{tallySheetSingleDetail.goodsName}}</view>
+          <view class="goods_number">商品编号：{{tallySheetSingleDetail.goodsInfoCode}}</view>
+        </view>
+      </view>
+      <view class="goods_bottom_content">
+        <view class="goods_specs">规格：{{tallySheetSingleDetail.specification}}</view>
+        <view class="goods_unit_price">单价：{{tallySheetSingleDetail.salePrice}}/{{tallySheetSingleDetail.priceUnit}}</view>
+      </view>
+    </view>
+    <block wx:if="{{type == 1}}">
+      <view class="check_content">
+        <view class="check_before">
+          <view>校核数量(捆)</view>
+          <input style="width:80%;height:100%;text-align: right;" value="{{tallySheetSingleDetail.checkChangeNumber}}"  bindinput="changeInputNumbr"></input>
+        </view>
+        <view class="check_after">校核件数小计：{{tallySheetSingleDetail.checkNumber*1 + tallySheetSingleDetail.checkChangeNumber*1}}</view>
+        <view class="check_total  check_after">
+          校核小计：
+          {{tallySheetSingleDetail.actualRealPayAmount+tallySheetSingleDetail.salePrice*tallySheetSingleDetail.forecastWeight*tallySheetSingleDetail.checkChangeNumber}}
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="check_content">
+        <view class="check_before">
+          <view>校核重量(斤)</view>
+          <input style="width:80%;height:100%;text-align: right;" value="{{tallySheetSingleDetail.checkWeight}}"  bindinput="changeInputWeight"></input>
+        </view>
+        <view class="check_after">校核总重：{{tallySheetSingleDetail.actualTotalWeight*1 +  tallySheetSingleDetail.checkWeight*1}}</view>
+      </view>
+      <view class="check_content">
+        <view class="check_before">
+          <view>校核件数({{tallySheetSingleDetail.sellUnit}})</view>
+          <input style="width:80%;height:100%;text-align: right;" value="{{tallySheetSingleDetail.checkChangeNumber}}" bindinput="changeInputFrameNumber"></input>
+        </view>
+        <view class="check_after">校核件数小计：
+          {{tallySheetSingleDetail.checkNumber*1 + tallySheetSingleDetail.checkChangeNumber * 1}}
+        </view>
+        <view class="check_total  check_after">校核小计：
+          {{tallySheetSingleDetail.actualRealPayAmount+tallySheetSingleDetail.salePrice*tallySheetSingleDetail.checkWeight*tallySheetSingleDetail.checkChangeNumber}}
+        </view>
+      </view>
+    </block>
+    <view class="add_btn" bindtap="handleAddCheck">确认添加</view> 
+  </block>
+  <!-- 添加失败失败 -->
+  <block wx:else>
+    <image src="../../../../assets/images/scan/scan_fail.png" />
+    <view >添加失败</view>
+    <view >识别的商品条形码/二维码有误或当前送货单无此商品，请核对后再试</view>
+  </block>
+</view>

@@ -1,0 +1,16 @@
+<!--pages/deviceManage/deviceManage.wxml-->
+<view class="device_manage">
+  <block wx:if="{{showBind}}">
+    <image class="device_image" src="../../assets/images/device.png"></image>
+    <view class="device_name">{{bindDevice.name}}</view>
+    <view class="device_id">设备序列号：{{bindDevice.deviceId}}</view>
+    <view class="device_status">● 已绑定</view>
+    <view class="bind_close" bindtap="clearBind">解除绑定</view>
+  </block>
+  <block wx:else>
+    <image src="../../assets/images/default.png" class="bg_image"></image>
+    <view class="title">打开蓝牙，添加设备</view>
+    <view class="add_device" bindtap="addDevice">添加设备</view>
+  </block>
+</view>
+  

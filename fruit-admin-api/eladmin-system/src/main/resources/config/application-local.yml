@@ -1,0 +1,193 @@
+#配置数据源
+spring:
+  profiles:
+    active: local
+    #配置服务费比例，即服务费在商品配置的服务费里占据的比例
+    serviceFeeRate: 0.4
+  datasource:
+    druid:
+      db-type: com.alibaba.druid.pool.DruidDataSource
+      driverClassName: net.sf.log4jdbc.sql.jdbcapi.DriverSpy
+      url: jdbc:log4jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:fruit}?serverTimezone=Asia/Shanghai&characterEncoding=utf8&useSSL=false
+      username: ${DB_USER:root}
+      password: ${DB_PWD:8051639}
+      # 初始连接数
+      initial-size: 5
+      # 最小连接数
+      min-idle: 15
+      # 最大连接数
+      max-active: 30
+      # 超时时间(以秒数为单位)
+      remove-abandoned-timeout: 180
+      # 获取连接超时时间
+      max-wait: 3000
+      # 连接有效性检测时间
+      time-between-eviction-runs-millis: 60000
+      # 连接在池中最小生存的时间
+      min-evictable-idle-time-millis: 300000
+      # 连接在池中最大生存的时间
+      max-evictable-idle-time-millis: 900000
+      # 指明连接是否被空闲连接回收器(如果有)进行检验.如果检测失败,则连接将被从池中去除
+      test-while-idle: true
+      # 指明是否在从池中取出连接前进行检验,如果检验失败, 则从池中去除连接并尝试取出另一个
+      test-on-borrow: true
+      # 是否在归还到池中前进行检验
+      test-on-return: false
+      # 检测连接是否有效
+      validation-query: select 1
+      # 配置监控统计
+      webStatFilter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        reset-enable: false
+      filter:
+        stat:
+          enabled: true
+          # 记录慢SQL
+          log-slow-sql: true
+          slow-sql-millis: 1000
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+
+  redis:
+    #数据库索引
+    database: ${REDIS_DB:0}
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PWD:123456}
+    #连接超时时间
+    timeout: 5000
+
+# 登录相关配置
+login:
+  # 登录缓存
+  cache-enable: true
+  #  是否限制单用户登录
+  single-login: false
+  #  验证码
+  login-code:
+    #  验证码类型配置 查看 LoginProperties 类
+    code-type: arithmetic
+    #  登录图形验证码有效时间/分钟
+    expiration: 2
+    #  验证码高度
+    width: 111
+    #  验证码宽度
+    height: 36
+    # 内容长度
+    length: 2
+    # 字体名称，为空则使用默认字体
+    font-name:
+    # 字体大小
+    font-size: 25
+
+#jwt
+jwt:
+  header: Authorization
+  # 令牌前缀
+  token-start-with: Bearer
+  # 必须使用最少88位的Base64对该令牌进行编码
+  base64-secret: ZmQ0ZGI5NjQ0MDQwY2I4MjMxY2Y3ZmI3MjdhN2ZmMjNhODViOTg1ZGE0NTBjMGM4NDA5NzYxMjdjOWMwYWRmZTBlZjlhNGY3ZTg4Y2U3YTE1ODVkZDU5Y2Y3OGYwZWE1NzUzNWQ2YjFjZDc0NGMxZWU2MmQ3MjY1NzJmNTE0MzI=
+  # 令牌过期时间 此处单位/毫秒 ，默认4小时，可在此网站生成 https://www.convertworld.com/zh-hans/time/milliseconds.html
+  token-validity-in-seconds: 14400000
+  # 在线用户key
+  online-key: online-token-
+  # 验证码
+  code-key: code-key-
+  # token 续期检查时间范围（默认30分钟，单位毫秒），在token即将过期的一段时间内用户操作了，则给用户的token续期
+  detect: 1800000
+  # 续期时间范围，默认1小时，单位毫秒
+  renew: 3600000
+
+#是否允许生成代码，生产环境设置为false
+generator:
+  enabled: true
+
+#是否开启 swagger-ui
+swagger:
+  enabled: true
+
+# IP 本地解析
+ip:
+  local-parsing: true
+
+# 文件存储路径
+file:
+  mac:
+    path: ~/file/
+    avatar: ~/avatar/
+  linux:
+    path: /home/eladmin/file/
+    avatar: /home/eladmin/avatar/
+  windows:
+    path: C:\eladmin\file\
+    avatar: C:\eladmin\avatar\
+  # 文件大小 /M
+  maxSize: 100
+  avatarMaxSize: 5
+
+oss:
+  bucket: xianqinrong
+  end-point: oss-cn-beijing.aliyuncs.com
+  access-key-id: LTAI5t7KfDJQokGi25X6eHhY
+  access-key-secret: zrQASltZEK6jUPVPuFa3mntLpN01pq
+
+# 域名
+domain-host: https://fruit-admin.qinrongyi.com:8443
+
+# 微信配置
+wx:
+  # 支付配置
+  pay:
+    #微信公众号或者小程序等的appid
+    app-id: wxe3de7811cccf9f38
+    #微信支付商户号
+    mch-id: 1633589751
+    #微信支付商户密钥
+    mch-key: QINRONGYI1234567qinrongyi1234567
+    #服务商模式下的子商户号
+    sub-mch-id:
+    # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）
+    key-path: "classpath:cert/wxpay/apiclient_cert.p12"
+    # C扫B支付回调地址
+    notify-url: ${domain-host}/wechat/notify
+    # 退款回调地址
+    refund-notify-url: ${domain-host}/wechat/refundNotify
+    # 理货单的退款回调地址
+    tally-sheet-refund-notify-url: ${domain-host}/wechat/tallySheetRefundNotify
+  # 公众号配置
+  mp:
+    use-redis: true
+    mp-config:
+      # 第一个公众号的appid
+      app-id: 123
+      # 公众号的appsecret
+      secret: 123
+      # 接口配置里的Token值
+      token: 123
+      # 接口配置里的EncodingAESKey值
+      aesKey: 123
+      # 第二个公众号的appid，以下同上
+  # 小程序配置
+  miniapp:
+    use-redis: true
+    mp-config:
+      # 第一个公众号的appid
+      app-id: 123
+      # 小程序的appsecret
+      secret: 123
+      # 接口配置里的Token值
+      token: 111
+      # 接口配置里的EncodingAESKey值
+      aesKey: 111
+      # 第二个公众号的appid，以下同上
+      msg-data-format: JSON
+
+kuaimai:
+  appId: 123
+  appSecret: 123
+  host: https://cloud.kuaimai.com

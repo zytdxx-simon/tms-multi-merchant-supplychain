@@ -1,0 +1,20 @@
+version: '3'
+services:
+  fruit-admin-service:
+    image: bqd/fruit-admin-service:latest
+    container_name: fruit-admin-service
+    restart: always
+    volumes:
+      - /data/logs/fruit-admin-service:/data/logs/fruit-admin-service
+    networks:
+      - bqd-net
+    ports:
+      - 18001:18001
+    env_file: .env.admin
+    environment:
+      TZ: Asia/Shanghai
+    privileged: true
+
+networks:
+  bqd-net:
+    external: false

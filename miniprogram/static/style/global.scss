@@ -1,0 +1,406 @@
+
+/*#ifndef  APP-NVUE*/
+.safe-area-inset-bottom {
+	padding-bottom: 0;
+	padding-bottom: constant(safe-area-inset-bottom);
+	/* 兼容 IOS<11.2 */
+	padding-bottom: env(safe-area-inset-bottom);
+	/* 兼容 IOS>=11.2 */
+}
+[v-cloak] {
+	display: none;
+}
+.status-bar-height {
+	height: var(--status-bar-height); 
+	width: 100%;
+}
+ 
+.text-one-line {
+	white-space: nowrap;
+	width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.text-two-line {
+	text-align: left;
+	text-overflow: ellipsis;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.text-eight-line {
+	text-align: left;
+	text-overflow: ellipsis; 
+	display: -webkit-box;
+	-webkit-line-clamp: 8;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+input {
+	flex: 1;
+	font-size: 28rpx;
+	color:#333333;
+	background:none;
+	outline:none;  
+	border:none;
+}
+
+input:focus{   
+	border:none;
+}
+view,
+scroll-view,
+swiper,
+swiper-item,
+cover-view,
+cover-image,
+icon,
+text,
+rich-text,
+progress,
+button,
+checkbox,
+form,
+input,
+label,
+radio,
+slider,
+switch,
+textarea,
+navigator,
+audio,
+camera,
+image,
+video {
+	box-sizing: border-box;
+	font-family: PingFang SC;
+}
+
+/*通用 */
+view {
+	font-size: 28rpx;
+	font-family: PingFang SC;
+	color:#333333;
+}
+/* CSS动画 */
+[class*=animation-] {
+	animation-duration: .35s;
+	animation-timing-function: ease-out;
+	animation-fill-mode: both
+}
+.uni-transition {
+  transition-timing-function: ease;
+  transition-duration: 0.3s;
+  transition-property: transform, opacity;
+}
+.animation-fade-in {
+	animation-name: fade-in;
+	animation-duration: .2s;
+	animation-timing-function: linear
+}
+
+.animation-fade-out {
+	animation-name: fade-out;
+	animation-duration: .2s;
+	animation-timing-function: linear
+}
+
+.animation-scale-up {
+	animation-name: scale-up
+}
+
+.animation-scale-down {
+	animation-name: scale-down
+}
+
+.animation-slide-top {
+	animation-name: slide-top
+}
+
+.animation-slide-bottom {
+	animation-name: slide-bottom
+}
+
+.animation-slide-left {
+	animation-name: slide-left
+}
+
+.animation-slide-right {
+	animation-name: slide-right
+}
+
+
+@keyframes fade-in {
+	0% {
+		opacity: 0
+	}
+
+	100% {
+		opacity: 1
+	}
+}
+@keyframes fade-out {
+	0% {
+		opacity: 1
+	}
+
+	100% {
+		opacity: 0
+	}
+}
+@keyframes scale-up {
+	0% {
+		opacity: 0;
+		transform: scale(.2)
+	}
+
+	100% {
+		opacity: 1;
+		transform: scale(1)
+	}
+}
+
+@keyframes scale-down {
+	0% {
+		opacity: 0;
+		transform: scale(1.8)
+	}
+
+	100% {
+		opacity: 1;
+		transform: scale(1)
+	}
+}
+
+@keyframes slide-top {
+	0% {
+		opacity: 0;
+		transform: translateY(-100%)
+	}
+
+	100% {
+		opacity: 1;
+		transform: translateY(0)
+	}
+}
+
+@keyframes slide-bottom {
+	0% {
+		opacity: 0;
+		transform: translateY(100%)
+	}
+
+	100% {
+		opacity: 1;
+		transform: translateY(0)
+	}
+}
+
+
+@keyframes slide-left {
+	0% {
+		opacity: 0;
+		transform: translateX(-100%)
+	}
+
+	100% {
+		opacity: 1;
+		transform: translateX(0)
+	}
+}
+
+@keyframes slide-right {
+	0% {
+		opacity: 0;
+		transform: translateX(100%)
+	}
+
+	100% {
+		opacity: 1;
+		transform: translateX(0)
+	}
+}
+
+
+.base-placeholder{
+	font-size: 32rpx;
+	color: #999992;
+	font-weight: 500;
+}
+.base-flex-between {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.flex-center {
+	display: flex;
+	align-items: center;
+}
+
+.flex-item-center {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.flex-start {
+	display: flex;
+	align-items: flex-start;
+}
+
+
+.flex-end {
+	display: flex;
+	align-items: flex-end;
+}
+
+.flex-j-c {
+	justify-content: center;
+}
+
+.flex-j-a {
+	justify-content: space-around;
+}
+
+.flex-j-e {
+	justify-content: flex-end;
+}
+
+.f-j-e {
+	justify-content: flex-end;
+
+}
+
+.f-j-f-s {
+	display: flex;
+	justify-content: flex-start;
+}
+
+.f-j-f-e {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.f-j-b {
+	justify-content: space-between;
+}
+/*#endif*/
+.text-20 {
+	font-size: 20rpx;
+}
+.text-22 {
+	font-size: 22rpx;
+}
+.text-24 {
+	font-size: 24rpx;
+}
+
+.text-26{
+	font-size: 26rpx;
+}
+.text-28{
+	font-size: 28rpx;
+}
+.text-30{
+	font-size: 30rpx;
+}
+
+.text-32{
+	font-size: 32rpx;
+}
+.text-34{
+	font-size: 34rpx;
+}
+.text-36{
+	font-size: 36rpx;
+}
+.text-38{
+	font-size: 38rpx;
+}
+.text-40{
+	font-size: 40rpx;
+}
+.text-bold{
+	font-weight: bold;
+}
+.text-bold1 {
+	font-weight: 100;
+}
+
+.text-bold2 {
+	font-weight: 200;
+}
+
+.text-bold4 {
+	font-weight: 400;
+}
+
+.text-bold5 {
+	font-weight: 500;
+}
+
+.text-bold6 {
+	font-weight: 600;
+}
+
+.text-bold7 {
+	font-weight: 700;
+}
+
+.text-bold8 {
+	font-weight: 800;
+}
+
+.font-color-333 {
+	color: #333333;
+}
+.font-color-666 {
+	color: #666666;
+}
+
+.font-color-999 {
+	color: #999999;
+}
+.font-color-46{
+	color: #464646;
+}
+.font-color-fff {
+	color: #FFFFFF;
+}
+.font-color-000 {
+	color: #000000;
+}
+.font-color-ccc {
+	color: #cccccc;
+}
+.font-color-theme{
+	color: #0099ff;
+}
+.font-color-red{
+	color: #FF3232;
+}
+.font-color-1A {
+	color: #1A1A1A;
+}
+
+.hover-class-bg{
+		background-color: #eeeeee !important;
+	}
+	
+	.slide-right-in {
+	  transform: translateX(100%) !important;
+	}
+	
+	.slide-right-active {
+	  transform: translateX(0%) !important;
+	}

@@ -1,0 +1,100 @@
+.order {
+  .order_item {
+    position: relative;
+    width: 100%;
+    height: 325rpx;
+    padding: 24rpx 20rpx;
+    margin-bottom: 24rpx;
+    box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.1);
+    border-radius: 8rpx;
+    font-size: 24rpx;
+    font-family: PingFangSC-Regular, PingFang SC;
+    font-weight: 400;
+    color: #333333;
+    line-height: 32rpx;
+    .order_item_first_line {
+      display: flex;
+      justify-content: space-between;
+      color: #666666;
+      line-height: 34rpx;
+      .order_number_copy {
+        color: #299FFF;
+      }
+    }
+
+    .order_item_second_line {
+      display: flex;
+      align-items: center;
+      margin-top: 20rpx;
+      margin-bottom: 10rpx;
+      font-size: 32rpx;
+      font-weight: 600;
+      line-height: 44rpx;
+      .address_icon {
+        width: 35rpx;
+        height: 35rpx;
+      }
+      .order_adress {
+        margin-left: 6rpx;
+        width: 80%;
+      }
+    }
+
+    .order_item_third_line {
+      display: flex;
+      margin-bottom: 10rpx;
+      padding-left: 38rpx;
+      .order_user_name {
+        margin-right: 20rpx;
+      }
+    }
+
+    .order_item_fifth_line {
+      display: flex;
+      margin-top: 20rpx;
+      margin-bottom: 22rpx;
+      .time_icon {
+        width: 35rpx;
+        height: 35rpx;
+      }
+      .time {
+        margin-left: 5rpx;
+        color: #666666;
+      }
+    }
+    // 右箭头
+    .right_arrow {
+      position: absolute;
+      top: 122rpx;
+      right: 22rpx;
+      width: 18rpx;
+      height: 34rpx;
+    }
+    .order_btn {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-top: 22rpx;
+      // border-top: 1px solid #DDDDDD;
+      .btn_item {
+        height: 64rpx;
+        width: 160rpx;
+        margin: 0; // 覆盖原声样式
+        padding: 0;
+        margin-left: 24rpx;
+        background: #FF822E;
+        border-radius: 32rpx;
+        font-size: 24rpx;
+        font-family: PingFangSC-Regular, PingFang SC;
+        font-weight: 400;
+        color: #FFFFFF;
+        line-height: 64rpx;
+        text-align: center;
+      }
+    }
+  }
+
+  .order_operate {
+    height: 442rpx;
+  }
+}

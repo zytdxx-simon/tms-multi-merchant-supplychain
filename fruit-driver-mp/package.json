@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@vant/weapp": "^1.10.2",
+    "buffer": "^5.2.1",
+    "js-base64": "^2.5.1",
+    "to-array-buffer": "^3.2.0"
+  }
+}

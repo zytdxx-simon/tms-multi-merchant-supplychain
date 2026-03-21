@@ -1,0 +1,16 @@
+<!--components/Tabs/Tabs.wxml-->
+<view class="tabs">
+  <view class="tabs_title">
+    <view 
+      wx:for="{{tabs}}" 
+      wx:key="index" 
+      class="tabs_title_item {{currentIndex === index ? 'active' : ''}}"
+      bindtap="handleItemTap" 
+      data-index="{{index}}"
+    >
+      <view>{{item}}</view>
+      <view wx:if="{{currentIndex === index}}" class="active_line"></view>
+    </view>
+  </view>
+</view>
+  

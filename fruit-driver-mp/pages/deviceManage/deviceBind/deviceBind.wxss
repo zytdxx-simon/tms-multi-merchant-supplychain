@@ -1,0 +1,54 @@
+/* pages/deviceManage/deviceBind/deviceBind.wxss */
+.device_bind {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.device_image {
+  width: 280rpx;
+  height: 280rpx;
+  margin-top: 200rpx;
+}
+
+.device_name {
+  font-size: 32rpx;
+  font-family: PingFangSC-Medium, PingFang SC;
+  font-weight: 500;
+  color: #333333;
+  line-height: 44rpx;
+  margin-top: 40rpx;
+}
+
+.device_id {
+  font-size: 26rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  color: #999999;
+  line-height: 36rpx;
+  margin-top: 16rpx;
+}
+
+.print_btn {
+  width: 662rpx;
+  height: 88rpx;
+  background: #FF822E;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  font-family: PingFangSC-Medium, PingFang SC;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 88rpx;
+  margin-top: 308rpx;
+  text-align: center;
+}
+
+.print_close {
+  margin-top: 64rpx;
+  font-size: 28rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  color: #333333;
+  line-height: 40rpx;
+}

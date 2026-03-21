@@ -1,0 +1,11 @@
+<!--pages/makeCollectionsCheck/subPage/Result/Result.wxml-->
+<view class="">
+  <!-- 收款二维码 -->
+  <view class="collect_money_code">
+    <view class="collect_title">应收商品货款</view>
+    <view class="clooect_money">¥{{actualRealPayAmount}}</view>
+    <view class="code">
+      <canvas style="width: 200px; height: 200px;" canvas-id="myQrcode"></canvas>
+    </view>
+  </view>
+</view>

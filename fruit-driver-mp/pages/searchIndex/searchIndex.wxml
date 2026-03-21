@@ -1,0 +1,50 @@
+<!--pages/Search/Search.wxml-->
+<view class="search_index">
+  <view class="search" id="search">
+    <input 
+      class="input" 
+      confirm-type="search"
+      placeholder="搜索手机号/门店名称/送货单号" 
+      bindinput="handleInputText" 
+      bindconfirm="handleSearch" 
+      bindfocus="onInputFocus"
+      bindblur="onInputBlur"
+      value="{{inputValue}}"
+      focus='{{true}}'
+    ></input>
+    <view class="close_icon_box" catchtap="clearInputValue" wx:if="{{showClearIcon}}">
+      <image src="../../assets/images/icons/close.png" class="close_icon" />
+    </view>
+    <view class="search-text" bindtap="handleSearch">
+      搜索
+    </view>
+  </view>
+  <!-- 搜索历史 -->
+  <view class="search_history" wx:if="{{showHistory}}">
+    <view class="search_history_content">
+      <view class="search_history_title">历史搜索</view>
+      <image class="search_history_icon" src="../../assets/images/icons/delete.png" bindtap="deleteHistory"></image>
+    </view>
+    <view class="search_history_keywords">
+      <view class="keyword_item" wx:for="{{keyWords}}" wx:key="index" bindtap="handleChooseKeyWords" data-keyword="{{item}}">
+        {{item}}
+      </view>    
+    </view>
+  </view>
+  
+  <block wx:else>
+    <!-- 暂无搜索 -->
+    <view class="default_des" wx:if="{{orderList.length === 0 }}">
+      <image class="default_image" src="../../assets/images/default.png"></image>
+      <view class="default_text">没找到对应的送货单</view>
+    </view>
+    <scroll-view scroll-y style="height: {{slideHeight}}px;" wx:else>
+      <!-- 搜索列表 -->
+      <view class="order_list" >
+        <order-item orderList="{{orderList}}" />
+      </view>  
+    </scroll-view> 
+  </block>
+    
+</view>
+  

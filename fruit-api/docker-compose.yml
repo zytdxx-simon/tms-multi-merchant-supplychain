@@ -1,0 +1,19 @@
+version: '3'
+services:
+  fruit-service:
+    image: bqd/fruit-service:latest
+    container_name: fruit-service
+    restart: always
+    volumes:
+      - /data/logs/fruit-service:/data/logs/fruit-service
+    networks:
+      - bqd-net
+    ports:
+      - 18000:18000
+    env_file: .env
+    environment:
+      TZ: Asia/Shanghai
+
+networks:
+  bqd-net:
+    external: false

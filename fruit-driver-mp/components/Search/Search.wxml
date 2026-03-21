@@ -1,0 +1,15 @@
+<!--components/Search/Search.wxml-->
+<view class="search">
+  <input 
+    class="input" 
+    confirm-type="search"
+    placeholder="搜索手机号/门店名称/送货单号" 
+    bindinput="handleInputText" 
+    bindconfirm="search" 
+    value="{{inputValue}}"
+  ></input>
+  <view class="search-text" bindtap="search">
+    搜索
+  </view>
+</view>
+  

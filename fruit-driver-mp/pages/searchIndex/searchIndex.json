@@ -1,0 +1,8 @@
+{
+  "disableScroll":true,
+  "navigationBarTitleText": "搜索",
+  "usingComponents": {
+    "search": "../../components/Search/Search",
+    "order-item": "../../components/OrderItem/OrderItem"
+  }
+}

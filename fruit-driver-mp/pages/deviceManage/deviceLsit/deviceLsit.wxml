@@ -1,0 +1,36 @@
+<wxs module="utils">
+	module.exports.max = function(n1, n2) {
+	return Math.max(n1, n2)
+	}
+	module.exports.len = function(arr) {
+	arr = arr || []
+	return arr.length
+	}
+</wxs>
+
+<view class="devices_summary">已发现 {{devices.length}} 个外围设备：</view>
+<scroll-view class="device_list" scroll-y scroll-with-animation>
+	<view wx:for="{{devices}}" wx:key="index" data-item="{{item}}"
+	 bindtap="setBindDevice" class="device_item" hover-class="device_item_hover">
+		<view style="font-size: 16px; color: #333;">{{item.name}}</view>
+		<view style="font-size: 10px">信号强度: {{item.RSSI}}dBm ({{utils.max(0, item.RSSI + 100)}}%)</view>
+		<view style="font-size: 10px">UUID: {{item.deviceId}}</view>
+		<view style="font-size: 10px">Service数量: {{utils.len(item.advertisServiceUUIDs)}}</view>
+	</view>
+</scroll-view>
+<view style="position: relative">
+    <canvas style="width: 160px; height: 160px; position: absolute;left: 10000px;" canvas-id="canvas"></canvas>
+</view>
+<!-- <view class="connected_info" wx:if="{{bindDevice}}">
+	<view>
+		<view><text>已连接到: {{bindDevice.name}} 是否可读: {{bindDevice.read}} 是否可写: {{bindDevice.write}}</text></view>
+		<view class="operation">
+			<button wx:if="{{bindDevice.write}}" size="mini" bindtap="clickPrint" data-item="{{bindDevice}}">打印订单及二维码</button>
+			<button size="mini" bindtap="closeBLEConnection" data-item="{{bindDevice}}">断连接</button>
+		</view>
+	</view>
+</view> -->
+<button bindtap="searchPrint" class="scanning">开始扫描</button>
+<button bindtap="stopBluetoothDevicesDiscovery" class="scanning">停止扫描</button>
+
+

@@ -1,0 +1,71 @@
+<!--pages/user/user.wxml-->
+<view class="user">
+  <wxs module="phone">
+    var toHide = function (array) {
+      if(array) {
+        var mphone = array.substring(0, 3) + '****' + array.substring(7);
+        return mphone;
+      }
+    }
+    module.exports.toHide = toHide;
+  </wxs>
+  <view class="user_bg">
+    <!-- 用户信息 -->
+    <view class="user_info">
+      <image 
+        style="position: absolute;top: {{topButtonBounding}};left: 0rpx;"
+        class="left_arrow" 
+        src="../../assets/images/icons/left_arrow.png" 
+        bindtap="handleGoBack" 
+      />
+      <view class="middle_title">我的</view>  
+      <image class="head_pic" src="{{userInfo.avatar}}" wx:if="{{userInfo.avatar}}" /> 
+      <image class="head_pic" src="../../assets/images/logo.png" wx:else />
+      
+      <view>
+        <view class="user_name">{{userInfo.nickname}}</view>
+        <view class="user_phone">
+          <image src="../../assets/images/myinfo/phone.png" style="width:20rpx;height:24rpx;margin-right:4rpx;"/>
+          {{phone.toHide(userInfo.phone)}}
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="menu">
+    <view class="menu_content" bindtap="handleDeviceManage">
+      <view class="menu_content_item">
+        <image class="left_icon" src="../../assets/images/myinfo/shebei.png" />
+        <view>设备管理</view>
+      </view>
+      <image class="right_arrow" src="../../assets/images/icons/right_arrow.png"/>
+    </view>
+    <button class="menu_content"  id="button" open-type="contact">
+      <view class="menu_content_item">
+        <image class="left_icon" src="../../assets/images/myinfo/kefu.png" />
+        <view >联系客服</view>
+      </view>
+      <image class="right_arrow" src="../../assets/images/icons/right_arrow.png"/>
+    </button>
+    <view class="menu_content" bindtap="getPrivacyAgreement">
+      <view class="menu_content_item">
+        <image class="left_icon" src="../../assets/images/myinfo/xieyi.png" />
+        <view>隐私协议</view>
+      </view>
+      <image class="right_arrow" src="../../assets/images/icons/right_arrow.png"/>
+    </view>
+    <view class="menu_content" bindtap="logOutChange">
+      <view class="menu_content_item">
+        <image class="left_icon" src="../../assets/images/myinfo/tuichu.png" />
+        <view>退出登录</view>
+      </view>
+      <image class="right_arrow" src="../../assets/images/icons/right_arrow.png"/>
+    </view>
+  </view>  
+  <view class="version_number">
+    Version：{{versions}}
+  </view>
+    
+</view>
+
+
+

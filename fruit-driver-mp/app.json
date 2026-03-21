@@ -1,0 +1,32 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/codeLogin/codeLogin",
+    "pages/searchIndex/searchIndex",
+    "pages/deliveryOrderDetails/deliveryOrderDetails",
+    "pages/user/user",
+    "pages/deviceManage/deviceManage",
+    "pages/index/subPage/collectOrder/collectOrder",
+    "pages/index/subPage/collectGoods/collectGoods",
+    "pages/makeCollectionsCheck/makeCollectionsCheck",
+    "pages/makeCollectionsCheck/subPage/ShowCode/ShowCode",
+    "pages/makeCollectionsCheck/subPage/CollectionResult/CollectionResult",
+    "pages/user/subPage/PrivacyAgreement",
+    "pages/deviceManage/deviceLsit/deviceLsit",
+    "pages/deliveryOrderDetails/subPage/map",
+    "pages/deviceManage/deviceBind/deviceBind"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "",
+    "navigationBarTextStyle": "black"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于小程序位置接口的效果展示"
+    }
+  },
+  "sitemapLocation": "sitemap.json"
+}

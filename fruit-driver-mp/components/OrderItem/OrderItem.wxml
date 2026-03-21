@@ -1,0 +1,75 @@
+<!--components/OrderItem/OrderItem.wxml-->
+<view class="order">
+  <wxs src="../../computed/status.wxs" module="tools" />
+
+  <block wx:for="{{orderList}}" wx:key="index">
+    <view class="order_item {{item.status < 4 ? 'order_operate': ''}}  {{item.deliveryStatus === 1 ? 'order_operate': ''  }}">
+      <view class="order_item_first_line">
+        <view class="order_number">送货单号：{{item.tallySheetCode}}
+          <text class="order_number_copy" catchtap="handleCopy" data-tallySheetCode="{{item.tallySheetCode}}">复制</text>
+        </view>
+        <view class="order_status">{{tools.getStatusName(item.status)}}</view>
+      </view>
+
+      <view
+        bindtap="handleToOrderDetail"
+        data-index="{{index}}"
+        data-tallySheetCode="{{item.tallySheetCode}}"
+      >
+        <view class="order_item_second_line">
+          <image class="address_icon" src="../../assets/images/detail/address.png"></image>
+          <view class="order_adress">{{item.deliveryAddress}}</view>
+        </view> 
+        <view class="order_item_third_line">
+          <view class="order_user_name">{{item.storeContactName}}</view>
+          <view>{{item.storeContactPhone}}</view>
+        </view>
+        <view class="order_item_fourth_line" style="padding-left:38rpx;">
+          {{item.storeName}}
+        </view>
+        <view class="order_item_fifth_line">
+          <image src="../../assets/images/shizhong.png" class="time_icon"></image>
+          <view wx:if="{{item.status >= 4 || item.deliveryStatus >= 3}}" class="time">送达时间：{{item.expectDeliveryTime ?  item.expectDeliveryTime:'暂无'}}</view>
+          <view wx:else class="time">预计送达时间：{{item.expectDeliveryTime ?  item.expectDeliveryTime:'暂无'}}</view>
+        </view>
+        <image class="right_arrow" mode="aspectFill" src="../../assets/images/icons/right_arrow.png"></image>
+      </view>
+      <!-- 操作按钮 -->
+      <view class="order_btn" style="{{item.status < 4 ? 'border-top: 1px solid #DDDDDD;': ''}}">
+        <view 
+          class="btn_item"
+          size="mini" 
+          hidden="{{item.deliveryStatus !== 1}}" 
+          catchtap="handleStartDelivery" 
+          data-index="{{index}}"
+          style="color: #666666;background: #FFFFFF;border: 2rpx solid #DDDDDD;"
+        >开始配送</view>
+        <view 
+          class="btn_item" 
+          size="mini" 
+          hidden="{{item.status !== 1}}" 
+          catchtap="handleScanCheck" data-index="{{index}}"
+        >扫码校核</view>
+        <view 
+          class="btn_item"
+          size="mini" 
+          hidden="{{item.status !== 1 || item.deliveryStatus === 1}}" 
+          catchtap="handleCheckSubmit" 
+          data-index="{{index}}"
+          style="background: #FF5148;"
+        >校核提交</view>
+        <view 
+          class="btn_item"
+          size="mini" 
+          hidden="{{item.status !== 2}}" 
+          catchtap="handleToCollectPayment" 
+          data-index="{{index}}"
+        >确认送达</view>
+      </view>   
+    </view> 
+  </block>
+
+  <!-- 校核提交 -->
+  <check-submit showCheckSubmit="{{showCheckSubmit}}" tallySheet="{{tallySheet}}" />
+</view>
+  

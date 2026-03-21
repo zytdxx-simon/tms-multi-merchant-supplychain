@@ -1,0 +1,51 @@
+<!--pages/index/subPage/collectOrder/collectOrder.wxml-->
+<view class="collect_order">
+  <view class="collect_result">
+    <block wx:if="{{!tallySheet.deliveryAddress}}">
+      <image class="collect_result_icon" src="../../../../assets/images/scan/scan_fail.png" />
+      <view class="collect_result_des">采集失败</view>
+      <view class="collect_result_reason">当前订单已被他人领取</view>
+    </block>
+    <block wx:else>
+      <image class="collect_result_icon" src="../../../../assets/images/scan/scan_success.png" />
+      <view class="collect_result_des">采集成功</view>
+      <!-- <view class="collect_result_reason">成功的原因</view> -->
+    </block>
+    <view class="collect_result_line"></view>
+  </view>
+  <view class="collect_info">
+    <block wx:if="{{!tallySheet.deliveryAddress}}">
+      <view class="collect_info_item">
+        <view class="collect_info_item_label">送货单号：</view>
+        <view class="collect_info_item_value">{{tallySheet.tallySheetCode}}</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="collect_info_item">
+        <view class="collect_info_item_label">收货人：</view>
+        <view class="collect_info_item_value">{{tallySheet.storeContactName}}</view>
+      </view>
+      <view class="collect_info_item">
+        <view class="collect_info_item_label">联系方式：</view>
+        <view class="collect_info_item_value">{{tallySheet.storeContactPhone}}</view>
+      </view>
+      <view class="collect_info_item">
+        <view class="collect_info_item_label">收货地址：</view>
+        <view class="collect_info_item_value">{{tallySheet.deliveryAddress}}</view>
+      </view>
+      <view class="collect_info_item">
+        <view class="collect_info_item_label">送货单号：</view>
+        <view class="collect_info_item_value">{{tallySheet.tallySheetCode}}</view>
+      </view>
+    </block>
+  </view>
+  <view class="collect_operate">
+    <view class="operate_btn" bindtap="continueCollect" wx:if="{{!tallySheet.deliveryAddress}}">重新扫码</view>
+    <block wx:else>
+      <view class="operate_btn" bindtap="continueCollect">继续采集送货单</view>
+      <view class="operate_btn collect_goods" bindtap="scanCodeToEnterGoods">扫码录入商品</view>
+    </block>
+  </view>
+    
+</view>
+  

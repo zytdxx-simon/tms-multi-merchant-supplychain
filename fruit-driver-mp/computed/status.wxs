@@ -1,0 +1,30 @@
+
+var getStatusName = function(status) {
+  var STATUS = ['','待校核','待确认送达','待审查','已完结','已审查','已关闭']
+  return STATUS[status]
+}
+var getDes = function (status, deliveryStatus) {
+  if(status === 1) {
+    if(deliveryStatus === 2) {
+      return '商品已开始配送，运输途中请保持安全驾驶'
+    } else {
+      return '扫码录入送货单商品';
+    }
+  }
+  if(status === 2) {
+    return '请按实际金额向顾客收取货款';
+  }
+  if(status === 3) {
+    return '商品待审查';
+  }
+  if(status === 4 || status === 5) {
+    return '送货已完成，辛苦了';
+  }
+  if(status === 6) {
+    return '交易关闭，无需送货';
+  }
+}
+module.exports = {
+  getStatusName: getStatusName,
+  getDes: getDes,
+};

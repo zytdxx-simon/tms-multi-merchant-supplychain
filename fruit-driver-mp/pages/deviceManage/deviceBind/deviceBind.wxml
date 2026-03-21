@@ -1,0 +1,9 @@
+<!--pages/deviceManage/deviceBind/deviceBind.wxml-->
+<view class="device_bind">
+  <image class="device_image" src="../../../assets/images/device.png"></image>
+  <view class="device_name">{{bindDevice.name}}</view>
+  <view class="device_id">设备序列号：{{bindDevice.deviceId}}</view>
+
+  <view class="print_btn"  bindtap="clickPrint" data-item="{{bindDevice}}">打印测试</view>
+  <view class="print_close" bindtap="closeBLEConnection" data-item="{{bindDevice}}">断开连接</view>
+</view>

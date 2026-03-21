@@ -1,0 +1,65 @@
+.check_info {
+  width: 100%;
+  height: 290rpx;
+  background: #F5F5F5;
+  font-size: 26rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  color: #333333;
+  line-height: 36rpx;
+  padding: 40rpx 24rpx;
+}
+.check_info .check_info_content {
+  display: flex;
+  margin-bottom: 24rpx;
+}
+.check_info .check_info_bottom {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+}
+.check_info .check_info_bottom .check_name {
+  font-size: 24rpx;
+  font-weight: 400;
+  color: #999999;
+  line-height: 34rpx;
+}
+.check_info .check_info_bottom .check_value {
+  font-size: 40rpx;
+  font-family: PingFangSC-Semibold, PingFang SC;
+  font-weight: 600;
+  color: #333333;
+  line-height: 56rpx;
+}
+.check_main {
+  width: 100%;
+  padding: 0 24rpx 64rpx 24rpx;
+}
+.check_main .check_remark {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 116rpx;
+  border-bottom: 2rpx solid #EEEEEE;
+}
+.check_main .check_image {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 30rpx;
+}
+.check_main .show_code_btn {
+  position: absolute;
+  bottom: 64rpx;
+  width: 662rpx;
+  height: 88rpx;
+  background: #FF822E;
+  border-radius: 8rpx;
+  margin: 0 20rpx;
+  text-align: center;
+  line-height: 88rpx;
+  font-size: 28rpx;
+  font-family: PingFangSC-Medium, PingFang SC;
+  font-weight: 500;
+  color: #FFFFFF;
+}

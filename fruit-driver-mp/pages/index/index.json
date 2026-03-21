@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "集采采司机",
+  "disableScroll":true,
+  "usingComponents": {
+    "tabs": "../../components/Tabs/Tabs",
+    "nav-bar": "../../components/NavBar/NavBar",
+    "order-item": "../../components/OrderItem/OrderItem"
+  }
+}

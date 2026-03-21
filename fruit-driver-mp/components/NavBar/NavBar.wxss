@@ -1,0 +1,16 @@
+.nav_bar {
+  display: flex;
+  text-align: center;
+  height: 100rpx;
+  line-height: 100rpx;
+  background-color: #FFFFFF;
+}
+.nav_bar .left {
+  width: 100rpx;
+}
+.nav_bar .center {
+  flex: 1;
+}
+.nav_bar .right {
+  width: 100rpx;
+}

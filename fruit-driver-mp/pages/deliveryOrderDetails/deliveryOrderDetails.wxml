@@ -1,0 +1,230 @@
+<!--pages/deliveryOrderDetails/deliveryOrderDetails.wxml-->
+<view class="delivery_order_details">
+  <wxs src="../../computed/status.wxs" module="tools" />
+  <!-- 状态 -->
+  <view class="order_details_status">
+    <view class="status_name">{{tools.getStatusName(tallySheet.status)}}</view>
+    <view class="status_step">{{tools.getDes(tallySheet.status, tallySheet.deliveryStatus)}}</view>
+  </view>
+  <!-- 个人基本信息 -->
+  <view class="order_details_info">
+    <view class="details_address">{{tallySheet.deliveryAddress}}</view>
+    <view class="details_user_info">
+      <view style="margin-right: 20rpx;">{{tallySheet.storeContactName}}</view>
+      <view >{{tallySheet.storeContactPhone}}</view>
+    </view>
+    <view class="detail_store">
+      <view>{{tallySheet.storeName}}</view>
+      <view class="right_icon_content">
+        <view class="right_icon_item" bindtap="getCallPhone">
+          <image  src="../../assets/images/detail/phone.png" style="width:32rpx;height:34rpx;margin-right:10rpx;" />
+          <view>电话</view>
+        </view>
+        <view class="right_icon_item" bindtap="selectMarker">
+          <image src="../../assets/images/detail/address.png" style="width:32rpx;height:34rpx;margin-right:10rpx;"/>
+          <view>导航</view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <!--彩虹行 -->
+  <image class="color_line" src="../../assets/images/detail/line.png" />
+  <view class="decoration_content"></view>
+  <!-- 主体 -->
+  <view class="main_content">
+    <view class="remark_title">收货单备注</view>
+    <view class="remark_content">{{tallySheet.finishRemark}}</view>
+    <!-- 主要内容 -->
+    <view class="main_content_box">
+      <!-- 总计 -->
+      <view class="top_content">
+        <view class="top_content_item">
+          <view class="title">校核总金额(元)</view>
+          <view class="value">{{tallySheet.actualTotalAmount}}</view>
+        </view>
+        <view class="top_content_item">
+          <view class="title">计重商品重量</view>
+          <view class="value">{{tallySheet.goodsTotalWeight}}</view>
+        </view>
+        <view class="top_content_item">
+          <view class="title">商品数量</view>
+          <view class="value">{{tallySheet.goodsTotalCount}}</view>
+        </view>
+        <view class="top_content_item" wx:if="{{tallySheet.status >= 4}}">
+          <view class="title">商品货款实收(元)</view>
+          <view class="value">{{tallySheet.actualRealPayAmount}}</view>
+        </view>
+        <view class="top_content_item" wx:if="{{tallySheet.status >= 4}}">
+          <view class="title">线下运费实收(元)</view>
+          <view class="value">{{tallySheet.offlineFreightAmount}}</view>
+        </view>
+      </view>
+      <!-- 修改按钮 -->
+      <view class="change_content" hidden="{{tallySheet.status == 2 ||  tallySheet.status == 6 || tallySheet.status == 4}}">
+        <view class="change_content_item">
+          <view class="change_tips">请以确认校核提交后金额为准</view>
+          <view class="change_btn" bindtap="reviseGoods">{{isRevise ? '确认修改':'修改送货单'}}</view>
+        </view>
+      </view>
+      <!-- 商品列表 -->
+      <view class="goods_info_list">
+        <view class="goods_info_list_item" wx:for="{{tallySheetGoodsList}}" wx:key="index">
+          <view class="goods-title">{{item.goodsName}}</view>
+          <view class="second_line">
+            <view>单价：{{item.salePrice}}元/{{item.priceUnit}}</view>
+            <view>预估售价：{{item.forecastWeight * item.salePrice}}元/{{item.sellUnit}}</view>
+            <view>X {{item.goodsNum}}</view>
+          </view>
+          <view class="third_line">
+            <view >预估总重：{{item.forecastWeight*item.goodsNum}}{{item.priceUnit}}</view>
+            <view >预估小计：{{item.forecastWeight * item.salePrice * item.goodsNum}}元</view>
+          </view>
+          <view class="fourth_line">
+            <view class="fourth_line_item">
+              <view wx:if="{{item.priceUnit === '斤'}}">校核总重</view>
+              <view wx:else>校核总量</view>
+              <view wx:if="{{!isRevise}}">{{item.actualTotalWeight}}{{item.priceUnit}}</view>
+              <view wx:else style="display:flex;">
+                <input 
+                  class="change_input" 
+                  data-index="{{index}}" 
+                  value="{{item.actualTotalWeight}}" 
+                  bindinput="bindWeightChange"
+                ></input>
+                {{item.priceUnit}}
+              </view>
+            </view>
+            <view class="fourth_line_item"  wx:if="{{item.priceUnit === '斤'}}">
+              <view>校核件数</view>
+              <view wx:if="{{!isRevise}}">{{item.checkNumber}}{{item.sellUnit}}</view>
+              <view wx:else style="display:flex;">
+                <input  
+                  class="change_input" 
+                  data-index="{{index}}" 
+                  value="{{item.checkNumber}}" 
+                  bindinput="bindNumberChange"
+                ></input>
+                {{item.sellUnit}}
+              </view>
+            </view>
+            <view class="fourth_line_item">
+              <view>校核小计</view>
+              <view wx:if="{{!isRevise}}">{{item.actualRealPayAmount}}元</view>
+              <view wx:else style="display:flex;color: #999999;">
+                <input
+                  class="disbled_input"
+                  value="{{item.actualRealPayAmount}}"
+                  disabled
+                ></input>
+                元
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- 商品结算前 -->
+      <view class="goods_settlement">
+        <view class="goods_settlement_content">
+          <view class="settlement_line">
+            <view>商品预估总计</view>
+            <view>¥{{tallySheet.forecastTotalAmount}}</view>
+          </view>
+          <view class="settlement_line">
+            <view>商品预估总优惠</view>
+            <view>- ¥{{tallySheet.forecastDiscountAmount}}</view>
+          </view>
+          <view class="settlement_line">
+            <view>商品预估合计</view>
+            <view>￥{{tallySheet.forecastRealPayAmount}}</view>
+          </view>
+        </view>
+      </view>
+      <!-- 商品结算后 -->
+      <view class="goods_settlement">
+        <view class="goods_settlement_content">
+          <view class="settlement_line">
+            <view>商品校核总计</view>
+            <view style="color: #417F00;">¥{{tallySheet.actualTotalAmount}}</view>
+          </view>
+          <view class="settlement_line">
+            <view>商品校核总优惠</view>
+            <view style="color: #417F00;">- ¥{{tallySheet.actualDiscountAmount}}</view>
+          </view>
+          <view class="settlement_line">
+            <view>商品校核合计</view>
+            <view style="color: #417F00;">￥{{tallySheet.actualRealPayAmount}}</view>
+          </view>
+        </view>
+      </view>
+      <!-- 运费 -->
+      <view class="goods_freight">
+        <view class="goods_freight_des">
+          <view class="goods_freight_content" bindtap="handleWatchFreightDes">
+            <view>运费</view>
+            <image class="sigh" src="../../assets/images/icons/gantanhao.png"></image>
+          </view>
+          <view>¥{{tallySheet.actualFreightAmount}}</view>
+        </view>
+      </view>
+      <!-- 额外信息 -->
+      <view class="service_time">
+        <view class="">送达时间</view>
+        <view class="">{{tallySheet.checkTime ? tallySheet.checkTime : '暂无'}}</view>
+      </view>
+      <view class="order_number">
+        <view class="">送货单号</view>
+        <view class="copy_number">
+          <view>{{tallySheet.tallySheetCode}}</view>
+          <view style="margin-left: 16rpx;color: #299FFF;" bindtap="handleCopy">复制</view>
+        </view>
+      </view>
+      <!-- 操作 -->
+      <view class="oprate_content">
+                                                                
+        <button class="oprate_btn" id="button" open-type="contact">联系客服</button>
+        <!-- <view class="oprate_btn" hidden="{{tallySheet.status < 2 || tallySheet.status >= 5}}" bindtap="clickPrint">打印小票</view> -->
+        <view class="oprate_btn" bindtap="startDelivery" hidden="{{tallySheet.deliveryStatus !== 1}}" >开始配送</view>
+        <view class="oprate_btn yellow" bindtap="handleToMakeCollectionsCheck" hidden="{{tallySheet.status !== 2}}">确认送达</view>
+        <view class="oprate_btn yellow" bindtap="handleScanCheck" hidden="{{tallySheet.status !== 1}}">扫码校核</view>
+        <view class="oprate_btn orange" bindtap="checkSubmit" hidden="{{tallySheet.status !== 1 || tallySheet.deliveryStatus === 1}}">校核提交</view>
+      </view>
+    </view>
+  </view>
+
+
+  <!-- 遮罩弹框部分 -->
+  <!-- 运费说明 -->
+  <page-container 
+    round
+    show="{{showFreightDes}}" 
+    bind:afterleave="closeFreightDes"
+  >
+    <view class="freight_des">
+      <image bindtap="closeFreightDes" class="close_icon" src="../../assets/images/icons/close.png"></image>
+      <view class="title">运费说明</view>
+      <view class="table">
+        <view class="table_left">
+          <view class="td" style="background: #EEEEEE;">送货单金额(元)</view>
+          <view class="td light_color ">＜100</view>
+          <view class="td light_color ">100-199.99</view>
+          <view class="td light_color ">200-299.99</view>
+          <view class="td light_color ">300-399.99</view>
+          <view class="td light_color ">400-499.99</view>
+          <view class="td light_color ">≥500</view>
+        </view>
+        <view class="table_right">
+          <view class="td boder_right" style="background: #EEEEEE;">运费(元)</view>
+          <view class="td boder_right">50</view>
+          <view class="td boder_right">40</view>
+          <view class="td boder_right">30</view>
+          <view class="td boder_right">20</view>
+          <view class="td boder_right">10</view>
+          <view class="td boder_right">免运费</view>
+        </view>
+      </view>
+    </view>
+  </page-container>
+  <!-- 校核提交 -->
+  <check-submit showCheckSubmit="{{showCheckSubmit}}" tallySheet="{{tallySheet}}" />
+</view>
+  

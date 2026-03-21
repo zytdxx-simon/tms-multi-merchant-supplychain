@@ -1,0 +1,18 @@
+<!--pages/codeLogin/codeLogin.wxml-->
+<view class="code_login">
+  <form class="login_form">
+    <view class="login_phone">
+      <input bindinput="inputPhoneChange" value="{{phoneNumber}}" name="input" placeholder="请输入手机号" type="number" placeholder-style="color: #999999;" />
+    </view>
+    <view class="login_code">
+      <input bindinput="inputCodeChange" value="{{codeNumber}}" name="input" placeholder="请输入验证码" placeholder-style="color: #999999;" />
+      <button class="get_code_btn" disabled="{{disabled}}" bindtap="getPhoneCode">{{btnText}}</button>
+    </view>
+    
+    <!-- <view style="text-align: center">登录即视为同意《隆果仓助手用户隐私协议》</view> -->
+    <view class="login_btn">
+      <button bindtap="loginByPhone">登 录</button>
+    </view>
+  </form>
+</view>
+  

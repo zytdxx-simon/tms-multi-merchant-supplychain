@@ -1,0 +1,108 @@
+.home {
+  position: relative;
+}
+.home .left_content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.home .left_content .head_pic {
+  width: 72rpx;
+  height: 72rpx;
+}
+.home .center_content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.home .center_content .home_search_input {
+  width: 100%;
+  height: 72rpx;
+  text-align: left;
+  padding-left: 20rpx;
+  border-radius: 16rpx;
+  background-color: #F8F8F8;
+}
+.home .right_content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+.home .right_content .scan_pic {
+  width: 48rpx;
+  height: 48rpx;
+}
+.home .right_content .scan-name {
+  font-size: 20rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  color: #333333;
+  line-height: 28rpx;
+}
+.home .default_bg_image {
+  position: absolute;
+  top: 436rpx;
+  left: 264rpx;
+  width: 212rpx;
+  height: 182rpx;
+}
+.home .default_bg_text {
+  position: absolute;
+  top: 720rpx;
+  left: 292rpx;
+  font-size: 24rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  color: #333333;
+  line-height: 34rpx;
+}
+.home .order_filter_btn {
+  margin: 24rpx 24rpx 0rpx 24rpx;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+.home .order_filter_btn .btn_item {
+  width: 164rpx;
+  height: 64rpx;
+  margin: 0;
+  margin-right: 20rpx;
+  background: #F6F6F6;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  font-family: PingFangSC-Regular, PingFang SC;
+  font-weight: 400;
+  color: #666666;
+  line-height: 64rpx;
+  text-align: center;
+}
+.home .order_filter_btn .active_btn {
+  color: #FFFFFF;
+  background: #299FFF;
+}
+.home .order_list {
+  padding: 24rpx;
+}
+.home .bottom_btn {
+  padding: 0 24rpx;
+}
+.home .bottom_btn .delivery_all {
+  width: 702rpx;
+  height: 88rpx;
+  background: #FF822E;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  font-family: PingFangSC-Medium, PingFang SC;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 40rpx;
+  text-align: center;
+  line-height: 88rpx;
+}
