@@ -50,7 +50,7 @@
 								></image>
 							</view>
 							<view class="outer3">
-								<text lines="1" class="txt2">集采采</text>
+								<text lines="1" class="txt2">福中旺</text>
 								<text lines="1" class="info4">
 									优惠价格抢鲜知，同行老板都已关注
 								</text>

@@ -428,29 +428,17 @@
                     v-model="isRecommendIndex"
                     @change="isRecommendIndexOnChange"
                   >
-                    首页
+                    首页推荐
                   </el-checkbox>
-                  <el-select
-                    ref="isRecommendIndex"
-                    v-model="form.goodsInfo.indexCategoryId"
-                    :disabled="!isRecommendIndex"
-                    clearable
-                    filterable
-                    placeholder="请选择"
-                  >
-                    <el-option
-                      v-for="item in normalList"
-                      :key="parseInt(item.categoryId)"
-                      :label="item.name"
-                      :value="parseInt(item.categoryId)"
-                    />
-                  </el-select>
+                  <span style="margin-left: 10px; color: #909399; font-size: 12px;">
+                    （勾选后商品将显示在小程序首页"热门推荐"区域）
+                  </span>
                 </el-row>
                 <el-checkbox
                   v-model="isRecommendShoppingCart"
                   @change="isRecommendShoppingCartOnChange"
                 >
-                  购物车
+                  购物车推荐
                 </el-checkbox>
               </el-form-item>
               <el-form-item
@@ -1027,7 +1015,7 @@ import udOperation from '@crud/UD.operation'
 import pagination from '@crud/Pagination'
 import shortcutsDateTime from '@/utils/shortcutsDateTime'
 import 'element-ui/lib/theme-chalk/base.css'
-import { upload,deleteObject } from '@/api/oss/ossApi'
+import { upload,deleteObject, uploadImageToLocal } from '@/api/oss/ossApi'
 import RichText from '@/components/RichText'
 import saleSiteRegion from '@/utils/regions'
 import crudCategory from '@/api/goods/category'
@@ -1520,7 +1508,10 @@ export default {
       _self.drawStatus = EDIT
 
       _self.buildInnerGoodsInfo(form.form, form.form)
-      form.form.goodsInfo.indexCategoryId === 0 && (form.form.goodsInfo.indexCategoryId = null)
+      // 如果 indexCategoryId 不是 1，则设置为 null（不显示在首页）
+      if (form.form.goodsInfo.indexCategoryId !== 1) {
+        form.form.goodsInfo.indexCategoryId = null
+      }
       if (form.form.attribute != null && form.form.attribute !== '') {
         try {
           _self.attributes = []
@@ -1543,8 +1534,8 @@ export default {
         console.warn('此商品没有商品属性')
       }
 
-      // 推荐到首页不为空
-      _self.isRecommendIndex = !!form.form.goodsInfo.indexCategoryId
+      // 推荐到首页不为空（只要 indexCategoryId = 1 就勾选）
+      _self.isRecommendIndex = form.form.goodsInfo.indexCategoryId === 1
       // 是否推荐到购物车
       _self.isRecommendShoppingCart = !!form.form.goodsInfo.isRecommendShoppingCart
 
@@ -1914,25 +1905,13 @@ export default {
      */
     handleMainPicUpload(file) {
       const _self = this
-      const progress = event => {
-        // 触发el-upload组件的onProgress方法
-        console.log('progress event', event)
-        const percent = event.loaded / event.total * 100
-        file.onProgress({ percent }, file.file)
-        if (percent >= 100) {
-          file.onSuccess()
-        }
-      }
-      const f = { res: file, file: file.file }
-      upload(
-        this, f, progress, _self.uploadPath
-      ).then(res => {
-        console.log('handleMainPicUpload')
+      uploadImageToLocal(file.file).then(url => {
+        file.onSuccess()
         if (_self.formFileList !== null) {
           _self.formFileList.map((v, i) => {
-            // 替换formFileList里的blob类型的url 为https类型url
+            // 替换formFileList里的blob类型的url 为可访问 url
             if (v.uid === file.file.uid) {
-              v.url = res
+              v.url = url
             }
             if (i === 0 &&
               (
@@ -1947,6 +1926,7 @@ export default {
         }
       }).catch(e => {
         console.error(e)
+        _self.$message.error('图片上传失败')
       })
     },
     /**
@@ -2070,9 +2050,13 @@ export default {
      */
     isRecommendIndexOnChange(value) {
       const _self = this
-      if (!value) {
-        _self.form.goodsInfo.indexCategoryId = ''
-        _self.form.indexCategoryId = ''
+      if (value) {
+        // 勾选时，设置 index_category_id = 1（热门推荐分类）
+        _self.form.goodsInfo.indexCategoryId = 1
+      } else {
+        // 取消勾选时，清空 index_category_id
+        _self.form.goodsInfo.indexCategoryId = null
+        _self.form.indexCategoryId = null
       }
     },
     /**

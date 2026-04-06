@@ -22,15 +22,18 @@ import me.zhengjie.modules.marketing.service.BannerService;
 import me.zhengjie.modules.marketing.service.dto.BannerDto;
 import me.zhengjie.modules.marketing.service.dto.BannerQueryCriteria;
 import me.zhengjie.modules.marketing.service.mapstruct.BannerMapper;
+import me.zhengjie.modules.system.rest.ImageUploadController;
 import me.zhengjie.service.OssService;
 import me.zhengjie.utils.FileUtil;
 import me.zhengjie.utils.PageUtil;
 import me.zhengjie.utils.QueryHelp;
 import me.zhengjie.utils.ValidationUtil;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -52,6 +55,9 @@ public class BannerServiceImpl implements BannerService {
 
     @Resource
     private OssService ossService;
+
+    @Resource
+    private ImageUploadController imageUploadController;
 
     @Override
     public Map<String,Object> queryAll(BannerQueryCriteria criteria, Pageable pageable){
@@ -88,8 +94,15 @@ public class BannerServiceImpl implements BannerService {
     public void update(Banner resources) {
         Banner banner = bannerRepository.findById(resources.getBannerId()).orElseGet(Banner::new);
         ValidationUtil.isNull( banner.getBannerId(),"Banner","id",resources.getBannerId());
+        
+        // 如果图片发生变化，删除旧图片
+        String oldImg = banner.getImg();
+        String newImg = resources.getImg();
+        if (!StringUtils.isEmpty(oldImg) && !oldImg.equals(newImg)) {
+            imageUploadController.deleteLocalImage(oldImg);
+        }
+        
         resources.setUpdateTime(new Date());
-
         banner.copy(resources);
         bannerRepository.save(banner);
     }
@@ -97,10 +110,9 @@ public class BannerServiceImpl implements BannerService {
     @Override
     public void deleteAll(Integer[] ids) {
         for (Integer bannerId : ids) {
-            //删除banner的时候，也要删除banner对应的图片，在oss上删除
-            //通过id得到banner对象，拿到对应的url，然后删除这个url对应的图片。
-            String img =  bannerRepository.getOne(bannerId).getImg();
-            ossService.deleteObject(img);
+            // 删除banner的时候，也要删除banner对应的本地图片
+            String img = bannerRepository.getOne(bannerId).getImg();
+            imageUploadController.deleteLocalImage(img);
 
             bannerRepository.deleteById(bannerId);
         }

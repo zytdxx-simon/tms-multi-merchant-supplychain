@@ -77,6 +77,10 @@ public class Category implements Serializable {
     @ApiModelProperty(value = "更新时间")
     private Date updateTime;
 
+    @Column(name = "catpic")
+    @ApiModelProperty(value = "分类图片")
+    private String catpic;
+
     public void copy(Category source){
         BeanUtil.copyProperties(source,this, CopyOptions.create().setIgnoreNullValue(true));
     }

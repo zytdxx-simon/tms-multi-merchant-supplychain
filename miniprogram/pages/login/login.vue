@@ -1,6 +1,6 @@
 <template>
 	<view class="wrap">
-		<image class="logo" src="../../static/images/common/logo.png" mode=""></image>
+		<image class="logo" :src="logoUrl" mode=""></image>
 		<!-- <button type="default" class="btn-o" @click="authLogin">本机号码一键登录</button> -->
 		<!-- <button class="btn2" open-type="getPhoneNumber" @getphonenumber="getPhoneNumber" lang="zh_CN">立即提现</button> -->
 		<button
@@ -14,17 +14,17 @@
 		</button>
 		<button v-else class="btn-o" @click="getPhoneNumber_disagreed">本机号码一键登录</button>
 		<button type="default" class="btn-s" @click="handleSms()">手机号验证登录</button>
-		<view class="line x-f">
+		<!-- <view class="line x-f">
 			<i class="iconfont icon-peisongkuai" style="color: #FF822E;font-size: 28rpx;"></i>
 			<text>结单次日达</text>
-		</view>
+		</view> -->
 		<!-- <view class="line x-f">
 			<i class="iconfont icon-mianyunfei" style="color: #FF822E;font-size: 28rpx"></i>
 			<text>满500元免配送费</text>
 		</view> -->
 		<view class="line x-f">
 			<i class="iconfont icon-pinzhihao" style="color: #FF822E;font-size: 28rpx"></i>
-			<text>营业时间：15:00-次日14:00</text>
+			<text>营业时间：每天16:00前下单，次日送达</text>
 		</view>
 		<view class="agree-group d-flex d-c-c ">
 			<image
@@ -43,7 +43,7 @@
 				style="display: inline-block;color:#299FFF;line-height: 28rpx;"
 				@click="handlerWebView"
 			>
-				《集采采用户隐私协议》
+				《福中旺用户隐私协议》
 			</text>
 		</view>
 		<!-- <uni-agreement /> -->
@@ -60,7 +60,7 @@
 		>
 			<view class="slot-content" style="padding: 0 24rpx;margin: 40rpx 0;">
 				为了更好的保障您的合法权益，请您阅读并同意
-				<text style="color:#299FFF;" @click="handlerWebView">《集采采用户隐私协议》</text>
+				<text style="color:#299FFF;" @click="handlerWebView">《福中旺用户隐私协议》</text>
 			</view>
 		</u-modal>
 	</view>
@@ -78,6 +78,13 @@ export default {
 			showAgree: false,
 			smscodeTag: false
 		};
+	},
+	computed: {
+		logoUrl() {
+			// 使用配置文件中的assetsPath + fuzhongwang.jpg
+			const config = require('@/config/index.config.js').default;
+			return `${config.assetsPath}/fuzhongwang.jpg`;
+		}
 	},
 	onLoad() {},
 	onShow() {
@@ -229,10 +236,12 @@ export default {
 		font-size: 24rpx;
 		color: #ff822e;
 		font-weight: 300;
-		margin-left: 248rpx;
+		text-align: center;
+		display: flex;
+		justify-content: center;
+		align-items: center;
 		text {
 			padding-left: 6rpx;
-			text-align: justify;
 		}
 	}
 	.agree-group {

@@ -86,3 +86,242 @@ B组件 触发($emit)
 ```
 
 
+## 8、首页热门推荐商品配置
+
+### 8.1 显示逻辑说明
+
+首页"热门推荐"区域显示的商品由数据库中的 `index_category_id` 字段控制。
+
+**核心查询条件**（位于 `fruit-api/src/main/java/com/baqiandou/fruit/common/db/mapper/GoodsInfoMapper.java`）：
+
+```sql
+SELECT ... FROM goods_info gi
+LEFT JOIN area_goods_info agi ON gi.goods_info_code = agi.goods_info_code
+WHERE agi.status = 1              -- 区域商品上架
+  AND gi.status = 1               -- 商品上架
+  AND agi.is_delete = 0           -- 未删除
+  AND gi.is_delete = 0            -- 未删除
+  AND gi.index_category_id = 1    -- 首页分类ID为1
+ORDER BY gi.weight ASC,           -- 按权重排序（越小越靠前）
+         gi.create_time DESC      -- 同权重按创建时间倒序
+```
+
+**前端调用**（位于 `miniprogram/pages/tabbar/home.vue`）：
+
+```javascript
+getGoodsList() {
+  const data = {
+    cityCode: uni.getStorageSync('storeInfo')?.cityCode || '710000',
+    isIndex: 1,                    // 1表示首页
+    categoryId: getApp().globalData.homeCategoryId,  // 默认为1
+    isShoppingCart: 0,
+    pageSize: 10,
+    pageNo: this.goodsListPage
+  };
+  this.$apis.goodsList(data).then(res => {
+    // 处理返回的商品列表
+    this.flowList = this.flowList.concat(res.rows);
+  });
+}
+```
+
+### 8.2 如何设置首页推荐商品
+
+#### 方法一：直接修改数据库（推荐）
+
+**1. 查看当前首页推荐商品**
+
+```sql
+USE fruit;
+
+SELECT 
+    gi.goods_info_code AS '商品编码',
+    gi.goods_name AS '商品名称',
+    gi.goods_img AS '商品图片',
+    gi.index_category_id AS '首页分类ID',
+    gi.weight AS '权重(越小越前)',
+    gi.status AS '状态(1上架/2下架)',
+    agi.sale_price AS '售价',
+    agi.stock AS '库存',
+    agi.sales AS '销量'
+FROM goods_info gi
+LEFT JOIN area_goods_info agi ON gi.goods_info_code = agi.goods_info_code 
+    AND agi.city_code = '710000'
+WHERE gi.index_category_id = 1 
+  AND gi.status = 1 
+  AND gi.is_delete = 0
+ORDER BY gi.weight ASC, gi.create_time DESC;
+```
+
+**2. 设置商品为首页推荐**
+
+```sql
+-- 单个商品设置为首页推荐
+UPDATE goods_info 
+SET index_category_id = 1,
+    weight = 1,  -- 第1个显示，数字越大越靠后
+    update_time = NOW()
+WHERE goods_info_code = '你的商品编码';
+
+-- 批量设置多个商品
+UPDATE goods_info 
+SET index_category_id = 1,
+    update_time = NOW()
+WHERE goods_info_code IN ('商品编码1', '商品编码2', '商品编码3');
+```
+
+**3. 调整显示顺序**
+
+```sql
+-- 权重越小越靠前
+UPDATE goods_info SET weight = 1 WHERE goods_info_code = '商品A';  -- 第1个
+UPDATE goods_info SET weight = 2 WHERE goods_info_code = '商品B';  -- 第2个
+UPDATE goods_info SET weight = 3 WHERE goods_info_code = '商品C';  -- 第3个
+```
+
+**4. 从首页移除商品**
+
+```sql
+UPDATE goods_info 
+SET index_category_id = NULL,  -- 或设置为0
+    update_time = NOW()
+WHERE goods_info_code = '要移除的商品编码';
+```
+
+#### 方法二：使用管理脚本
+
+项目中已提供完整的管理SQL脚本：`sql/manage_home_recommend_goods.sql`
+
+```bash
+# 连接数据库
+mysql -u root -p fruit
+
+# 执行管理脚本
+source /path/to/sql/manage_home_recommend_goods.sql
+```
+
+该脚本包含：
+- ✅ 查看当前首页推荐商品
+- ✅ 设置商品为首页推荐
+- ✅ 调整商品显示顺序
+- ✅ 取消首页推荐
+- ✅ 常用查询和管理示例
+
+### 8.3 关键字段说明
+
+| 字段 | 说明 | 取值 |
+|------|------|------|
+| `index_category_id` | 首页分类ID | 1=首页推荐，NULL或其他=非首页 |
+| `weight` | 权重 | 数字越小越靠前，默认255 |
+| `status` | 商品状态 | 1=上架，2=下架 |
+| `is_delete` | 删除标记 | 0=未删除，1=已删除 |
+
+### 8.4 注意事项
+
+1. **只有上架且未删除的商品才会显示**
+   - `status = 1` （上架）
+   - `is_delete = 0` （未删除）
+
+2. **商品必须在对应城市有配置**
+   - 需要在 `area_goods_info` 表中有对应城市的记录
+   - `city_code` 需要匹配
+
+3. **修改后需要清除小程序缓存**
+   - 微信开发者工具 → 清除缓存 → 全部清除
+   - 重新编译小程序
+
+4. **定期检查维护**
+   - 及时下架缺货商品
+   - 根据季节和活动调整推荐
+   - 检查是否有已下架但仍在家页推荐的商品
+
+### 8.5 最佳实践
+
+**选择热销商品作为首页推荐：**
+
+```sql
+-- 查找销量好的商品
+SELECT 
+    gi.goods_info_code,
+    gi.goods_name,
+    agi.sales,
+    agi.stock
+FROM goods_info gi
+LEFT JOIN area_goods_info agi ON gi.goods_info_code = agi.goods_info_code
+WHERE gi.status = 1 
+  AND gi.is_delete = 0
+  AND gi.index_category_id IS NULL  -- 当前不是首页推荐
+  AND agi.city_code = '710000'
+ORDER BY agi.sales DESC
+LIMIT 10;
+```
+
+**检查需要维护的商品：**
+
+```sql
+-- 检查库存为0的首页推荐商品
+SELECT 
+    gi.goods_name,
+    agi.stock,
+    agi.sale_price
+FROM goods_info gi
+LEFT JOIN area_goods_info agi ON gi.goods_info_code = agi.goods_info_code 
+    AND agi.city_code = '710000'
+WHERE gi.index_category_id = 1 
+  AND (agi.stock IS NULL OR agi.stock <= 0);
+
+-- 检查已下架但仍在首页推荐的商品
+SELECT 
+    gi.goods_name,
+    gi.status
+FROM goods_info gi
+WHERE gi.index_category_id = 1 
+  AND gi.status != 1;
+```
+
+### 8.6 完整示例
+
+```sql
+-- 步骤1: 查看当前首页推荐商品
+SELECT goods_info_code, goods_name, weight 
+FROM goods_info 
+WHERE index_category_id = 1
+ORDER BY weight ASC;
+
+-- 步骤2: 取消不想要的商品
+UPDATE goods_info 
+SET index_category_id = NULL
+WHERE goods_info_code IN ('旧商品编码1', '旧商品编码2');
+
+-- 步骤3: 添加新商品并设置权重
+UPDATE goods_info 
+SET index_category_id = 1, weight = 1
+WHERE goods_info_code = '新商品编码1';  -- 第1个
+
+UPDATE goods_info 
+SET index_category_id = 1, weight = 2
+WHERE goods_info_code = '新商品编码2';  -- 第2个
+
+UPDATE goods_info 
+SET index_category_id = 1, weight = 3
+WHERE goods_info_code = '新商品编码3';  -- 第3个
+
+-- 步骤4: 验证结果
+SELECT 
+    goods_info_code,
+    goods_name,
+    weight,
+    create_time
+FROM goods_info 
+WHERE index_category_id = 1
+ORDER BY weight ASC;
+```
+
+---
+
+**相关文档**：
+- 后端Mapper: `fruit-api/src/main/java/com/baqiandou/fruit/common/db/mapper/GoodsInfoMapper.java`
+- 前端页面: `miniprogram/pages/tabbar/home.vue`
+- 管理脚本: `sql/manage_home_recommend_goods.sql`
+
+

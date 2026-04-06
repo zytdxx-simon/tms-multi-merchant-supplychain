@@ -130,6 +130,13 @@ file:
   maxSize: 100
   avatarMaxSize: 5
 
+# 图片上传到 fruit-admin-web/public/imgs 目录
+image:
+  # 本地开发：fruit-admin-web/public/imgs 的物理路径（末尾加/）
+  save-path: d:/zhangyt/zhangyt/code/刘东师兄/codeqinrong/fruit-admin-web/public/imgs/
+  # 本地开发：通过后端直接提供 URL
+  access-url-prefix: http://localhost:8013/imgs
+
 oss:
   bucket: xianqinrong
   end-point: oss-cn-beijing.aliyuncs.com

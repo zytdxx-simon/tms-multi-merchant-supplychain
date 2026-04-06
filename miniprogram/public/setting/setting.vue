@@ -17,14 +17,14 @@
 		</view>
 
 		<view class="line d-flex d-c-b" @click="handle(1)">
-			<view class="">集采采用户隐私协议</view>
+			<view class="">福中旺用户隐私协议</view>
 			<view class="">
 				<i class="iconfont icon-youjiantou" style="color: #333; font-size: 32rpx;"></i>
 			</view>
 		</view>
 
 		<view class="line d-flex d-c-b" @click="handle(2)">
-			<view class="">集采采合作协议</view>
+			<view class="">福中旺合作协议</view>
 			<view class="">
 				<i class="iconfont icon-youjiantou" style="color: #333; font-size: 32rpx;"></i>
 			</view>

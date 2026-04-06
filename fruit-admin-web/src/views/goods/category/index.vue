@@ -149,6 +149,27 @@
             />
           </el-form-item>
 
+          <el-form-item label="分类图片">
+            <el-upload
+              class="avatar-uploader"
+              action
+              :show-file-list="false"
+              :multiple="false"
+              list-type="picture"
+              :http-request="handleUpload"
+            >
+              <img v-if="form.catpic" :src="form.catpic" class="avatar">
+              <i v-else class="el-icon-plus avatar-uploader-icon" />
+              <el-button
+                v-if="form.catpic"
+                style="border:none;"
+                icon="el-icon-search"
+                circle
+                @click.stop="isPreview = true"
+              />
+            </el-upload>
+          </el-form-item>
+
           <el-form-item label="">
             <el-button
               type="text"
@@ -165,6 +186,12 @@
 
         </el-form>
       </el-drawer>
+
+      <!-- 图片预览对话框 -->
+      <el-dialog :visible.sync="isPreview" @close="isPreview = false">
+        <img width="100%" :src="form.catpic">
+      </el-dialog>
+
       <!--表格渲染-->
       <el-table
         ref="table"
@@ -190,6 +217,15 @@
           prop="name"
           label="分类名称"
         />
+        <el-table-column
+          prop="catpic"
+          label="分类图片"
+        >
+          <template slot-scope="{ row }">
+            <img v-if="row.catpic" :src="row.catpic" style="width:60px;height:60px;object-fit:cover;" @click="handlePreView(row)">
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column
           prop="weight"
           label="分类权重"
@@ -237,6 +273,7 @@ import rrOperation from '@crud/RR.operation'
 import crudOperation from '@crud/CRUD.operation'
 import udOperation from '@crud/UD.operation'
 import pagination from '@crud/Pagination'
+import { uploadImageToLocal } from '@/api/oss/ossApi'
 
 const defaultForm = {
   categoryId: null,
@@ -245,7 +282,8 @@ const defaultForm = {
   parentId: null,
   type: null,
   weight: null,
-  status: null
+  status: null,
+  catpic: null
 }
 export default {
   name: 'Category',
@@ -272,6 +310,7 @@ export default {
     return {
       ...CRUD,
       categorys: [],
+      isPreview: false, // 图片预览
       permission: {
         add: ['admin', 'category:add'],
         edit: ['admin', 'category:edit'],
@@ -389,6 +428,21 @@ export default {
           buildTree.call(_self, res)
         })
       }
+    },
+    // 图片上传到本地
+    handleUpload(file) {
+      uploadImageToLocal(file.file).then((url) => {
+        this.form.catpic = url
+      }).catch(() => {
+        this.$message.error('图片上传失败')
+      })
+    },
+    // 表格中图片预览
+    handlePreView(row) {
+      if (row.catpic) {
+        this.form.catpic = row.catpic
+        this.isPreview = true
+      }
     }
   }
 }
@@ -457,4 +511,30 @@ export default {
       background: transparent !important;
   }
 }
+</style>
+<style lang="scss">
+  /* 图片上传样式 */
+  .avatar-uploader .el-upload {
+    border: 1px dashed #d9d9d9;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .avatar-uploader .el-upload:hover {
+    border-color: #409EFF;
+  }
+  .avatar-uploader-icon {
+    font-size: 28px;
+    color: #8c939d;
+    width: 178px;
+    height: 178px;
+    line-height: 178px !important;
+    text-align: center;
+  }
+  .avatar {
+    width: 178px;
+    height: 178px;
+    display: block;
+  }
 </style>

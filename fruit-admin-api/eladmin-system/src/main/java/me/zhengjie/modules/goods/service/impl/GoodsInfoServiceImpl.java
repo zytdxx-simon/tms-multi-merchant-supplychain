@@ -38,6 +38,7 @@ import me.zhengjie.modules.goods.service.dto.GoodsInfoCreateDto;
 import me.zhengjie.modules.goods.service.dto.GoodsInfoDto;
 import me.zhengjie.modules.goods.service.dto.GoodsInfoQueryCriteria;
 import me.zhengjie.modules.goods.service.mapstruct.GoodsInfoMapper;
+import me.zhengjie.modules.system.rest.ImageUploadController;
 import me.zhengjie.service.OssService;
 import me.zhengjie.utils.*;
 import org.jsoup.Jsoup;
@@ -69,6 +70,9 @@ public class GoodsInfoServiceImpl implements GoodsInfoService {
 
     @Resource
     private OssService ossService;
+
+    @Resource
+    private ImageUploadController imageUploadController;
 
     @Resource
     private AreaGoodsInfoDao areaGoodsInfoDao;
@@ -272,9 +276,9 @@ public class GoodsInfoServiceImpl implements GoodsInfoService {
                         diffImgs.add(oldImgSrc);
                     }
                 }
-                //再调用删除oss图片程序，循环删除diffImgs里面的图片：
+                //再调用删除本地图片程序，循环删除diffImgs里面的图片：
                 for(String img : diffImgs){
-                    rebl = ossService.deleteObject(img);
+                    rebl = imageUploadController.deleteLocalImage(img);
                 }
             }
         }

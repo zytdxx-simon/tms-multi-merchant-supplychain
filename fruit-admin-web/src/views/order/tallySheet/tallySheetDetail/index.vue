@@ -853,7 +853,7 @@ export default {
           const goodName = good.goodsName
           const goodNum = good.goodsNum;
           const today = dayjs(new Date()).format('YYYY-MM-DD')
-          const qrcode = good.goodsType + '@' + good.goodsInfoCode + '@集采采商品@' + today
+          const qrcode = good.goodsType + '@' + good.goodsInfoCode + '@福中旺商品@' + today
           for(let k=0;k<goodNum;k++){
               // 宽60mm，高40mm
               LODOP.NewPageA()

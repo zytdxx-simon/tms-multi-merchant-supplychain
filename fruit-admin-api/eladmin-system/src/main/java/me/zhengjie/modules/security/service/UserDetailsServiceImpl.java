@@ -98,12 +98,24 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             }catch(CancellationException e){
                 USER_DTO_CACHE.remove(username);
             }catch (InterruptedException | ExecutionException e) {
+                // 移除失败的缓存，避免缓存中毒（后续请求一直拿到已失败的Future）
+                USER_DTO_CACHE.remove(username);
+                Throwable cause = e.getCause();
+                if (cause instanceof RuntimeException) {
+                    throw (RuntimeException) cause;
+                }
                 throw new RuntimeException(e.getMessage());
             }
         }else{
             try {
                 jwtUserDto=future.get();
             }catch (InterruptedException | ExecutionException e) {
+                // 移除失败的缓存，避免缓存中毒（后续请求一直拿到已失败的Future）
+                USER_DTO_CACHE.remove(username);
+                Throwable cause = e.getCause();
+                if (cause instanceof RuntimeException) {
+                    throw (RuntimeException) cause;
+                }
                 throw new RuntimeException(e.getMessage());
             }
             // 检查dataScope是否修改

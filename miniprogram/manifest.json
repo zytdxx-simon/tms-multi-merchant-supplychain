@@ -1,7 +1,8 @@
 {
-    "name" : "集采采",
+    "name" : "福中旺",
     "appid" : "__UNI__20A9E51",
-    "description" : "集采集送",
+    "description" : "福中旺商城",
+    "sassImplementationName" : "node-sass",
     "versionName" : "1.0.0",
     "versionCode" : "100",
     "transformPx" : false,
@@ -49,7 +50,7 @@
     },
     "quickapp" : {},
     "mp-weixin" : {
-        "appid" : "wxe3de7811cccf9f38",
+        "appid" : "wxdc5046c85ba40db2",
         "setting" : {
             "urlCheck" : false,
             "minified" : true,

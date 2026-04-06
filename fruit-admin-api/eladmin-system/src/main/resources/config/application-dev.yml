@@ -8,7 +8,7 @@ spring:
       driverClassName: net.sf.log4jdbc.sql.jdbcapi.DriverSpy
       url: jdbc:log4jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:fruit}?serverTimezone=Asia/Shanghai&characterEncoding=utf8&useSSL=false
       username: ${DB_USER:root}
-      password: ${DB_PWD:Zyt8051639}
+      password: ${DB_PWD:Tly@aiyun}
       # 初始连接数
       initial-size: 5
       # 最小连接数
@@ -127,6 +127,13 @@ file:
   # 文件大小 /M
   maxSize: 100
   avatarMaxSize: 5
+
+# 图片上传到 fruit-admin-web/public/imgs 目录
+image:
+  # 服务器上 fruit-admin-web/public/imgs 的物理路径（末尾加/）
+  save-path: /opt/fruit/admfront/imgs
+  # 图片的访问 URL 前缀（通过 Nginx 静态资源服务访问）
+  access-url-prefix: https://www.fuzhongwang.cn/imgs
 
 oss:
   bucket: xianqinrong

@@ -40,7 +40,7 @@
 				style="display: inline-block;color:#299FFF;line-height: 28rpx;"
 				@click="handlerWebView"
 			>
-				《集采采用户隐私协议》
+				《福中旺用户隐私协议》
 			</text>
 		</view>
 		<u-modal
@@ -54,7 +54,7 @@
 		>
 			<view class="slot-content" style="padding: 0 24rpx;">
 				为了更好的保障您的合法权益，请您阅读并同意
-				<text style="color:#299FFF;" @click="handlerWebView">《集采采用户隐私协议》</text>
+				<text style="color:#299FFF;" @click="handlerWebView">《福中旺用户隐私协议》</text>
 			</view>
 		</u-modal>
 	</view>

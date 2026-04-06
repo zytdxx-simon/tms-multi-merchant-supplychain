@@ -28,6 +28,7 @@ import me.zhengjie.modules.goods.service.CategoryService;
 import me.zhengjie.modules.goods.service.dto.CategoryDto;
 import me.zhengjie.modules.goods.service.dto.CategoryQueryCriteria;
 import me.zhengjie.modules.goods.service.mapstruct.CategoryMapper;
+import me.zhengjie.modules.system.rest.ImageUploadController;
 import me.zhengjie.utils.FileUtil;
 import me.zhengjie.utils.PageUtil;
 import me.zhengjie.utils.QueryHelp;
@@ -36,6 +37,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -58,6 +60,9 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Resource
     private CategoryDao categoryDao;
+
+    @Resource
+    private ImageUploadController imageUploadController;
 
     @Override
     public Map<String,Object> queryAll(CategoryQueryCriteria criteria, Pageable pageable){
@@ -135,6 +140,14 @@ public class CategoryServiceImpl implements CategoryService {
     public void update(Category resources) {
         Category category = categoryRepository.findById(resources.getCategoryId()).orElseGet(Category::new);
         ValidationUtil.isNull( category.getCategoryId(),"Category","id",resources.getCategoryId());
+        
+        // 如果图片发生变化，删除旧图片
+        String oldImg = category.getCatpic();
+        String newImg = resources.getCatpic();
+        if (!StringUtils.isEmpty(oldImg) && !oldImg.equals(newImg)) {
+            imageUploadController.deleteLocalImage(oldImg);
+        }
+        
         category.copy(resources);
         resources.setUpdateTime(new Date());
         categoryRepository.save(category);
@@ -145,6 +158,11 @@ public class CategoryServiceImpl implements CategoryService {
         for (Integer categoryId : ids) {
             Category category = categoryRepository.findById(categoryId).orElseGet(Category::new);
             ValidationUtil.isNull(category.getCategoryId(),"Category","categoryId",categoryId);
+            
+            // 删除分类时，同时删除分类图片
+            String img = category.getCatpic();
+            imageUploadController.deleteLocalImage(img);
+            
             category.setIsDelete(1);
             category.setUpdateTime(new Timestamp(System.currentTimeMillis()));
             categoryRepository.save(category);

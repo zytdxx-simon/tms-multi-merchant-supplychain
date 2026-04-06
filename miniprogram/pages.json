@@ -12,7 +12,7 @@
 	"pages": [{
 			"path": "pages/tabbar/home",
 			"style": {
-				"navigationBarTitleText": "集采采",
+				"navigationBarTitleText": "福中旺",
 				"navigationStyle": "custom",
 				"navigationBarTextStyle": "white",
 				"enablePullDownRefresh": true
@@ -21,7 +21,7 @@
 		{
 			"path": "pages/login/login",
 			"style": {
-				"navigationBarTitleText": "集采采",
+				"navigationBarTitleText": "福中旺",
 				"enablePullDownRefresh": false
 			}
 

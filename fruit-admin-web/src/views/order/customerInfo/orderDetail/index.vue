@@ -214,7 +214,7 @@
 
 <script>
 import crudOrderInfo from '@/api/order/orderInfo'
-import { upload } from '@/api/oss/ossApi'
+import { uploadImageToLocal } from '@/api/oss/ossApi'
 export default {
   name: 'OrderDetail',
   dicts: ['order_info_status', 'order_after_sale_type'],
@@ -292,9 +292,9 @@ export default {
     this.getOrderDetail()
   },
   methods: {
-    // 图片上传
+    // 图片上传到本地
     handlePicUpload(file) {
-      upload(this, file).then(res => {
+      uploadImageToLocal(file.file).then(res => {
         this.formFileUrlList.push(res)
         this.activeRefundItem.refundImgs = this.formFileUrlList.join(',')
       }).catch(e => {

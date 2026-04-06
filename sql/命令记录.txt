@@ -1,0 +1,10 @@
+ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'Tly@aliyun';
+FLUSH PRIVILEGES;
+CREATE DATABASE fruit CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+
+
+
+UPDATE sys_user SET password = '$2a$10$qbQxfx/xn9Xbr3Tj4n/c/eIIAjWOOQDd7Hx0jDoyQd2eDrqoPyeBO' WHERE username = 'admin';
+
+
+mvn install:install-file -Dfile="print-core-1.0.2.jar" -DgroupId=com.kuaimai -DartifactId=print-core -Dversion=1.0.2 -Dpackaging=jar

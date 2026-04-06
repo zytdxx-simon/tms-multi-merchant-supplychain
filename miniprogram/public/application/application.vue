@@ -106,7 +106,7 @@
 				style="display: inline-block;color:#299FFF;line-height: 28rpx;"
 				@click="handlerWebView"
 			>
-				《集采采合作协议》
+				《福中旺合作协议》
 			</text>
 		</view>
 		<!-- 三级联动组件 -->
@@ -469,7 +469,7 @@ export default {
 				type: 'gcj02',
 				success: function(res) {
 					const key = 'XJYBZ-HA7Y6-GGZSS-EIGOB-X5EP6-R2FIA'; //使用在腾讯位置服务申请的key
-					const referer = '集采采'; //调用插件的app的名称
+					const referer = '福中旺'; //调用插件的app的名称
 					const location = JSON.stringify({
 						latitude: res.latitude,
 						longitude: res.longitude

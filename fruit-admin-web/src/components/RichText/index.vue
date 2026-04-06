@@ -4,7 +4,7 @@
 
 <script>
 import E from 'wangeditor'
-import { upload } from '@/api/oss/ossApi'
+import { uploadImageToLocal } from '@/api/oss/ossApi'
 
 export default {
   name: 'RichText',
@@ -62,13 +62,13 @@ export default {
         _self.$emit('change', html) // 将内容同步到父组件中
       }
       editor.config.customUploadImg = function(files, insert) {
-        upload(
-          _self, { res: files, file: files[0] }
-        ).then(res => {
-          console.log(res)
+        // 使用本地上传接口
+        uploadImageToLocal(files[0]).then(res => {
+          console.log('富文本图片上传成功:', res)
           insert(res, '', '#')
         }).catch(e => {
-          console.error(e)
+          console.error('富文本图片上传失败:', e)
+          _self.$message.error('图片上传失败')
         })
       }
       editor.txt.html(_self.html)

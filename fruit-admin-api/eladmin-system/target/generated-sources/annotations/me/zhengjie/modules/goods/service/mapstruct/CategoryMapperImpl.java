@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2023-03-31T19:36:20+0800",
-    comments = "version: 1.3.1.Final, compiler: javac, environment: Java 1.8.0_131 (Oracle Corporation)"
+    date = "2026-04-04T16:36:13+0800",
+    comments = "version: 1.3.1.Final, compiler: javac, environment: Java 1.8.0_171 (Oracle Corporation)"
 )
 @Component
 public class CategoryMapperImpl implements CategoryMapper {
@@ -32,6 +32,7 @@ public class CategoryMapperImpl implements CategoryMapper {
         category.setStatus( dto.getStatus() );
         category.setCreateTime( dto.getCreateTime() );
         category.setUpdateTime( dto.getUpdateTime() );
+        category.setCatpic( dto.getCatpic() );
 
         return category;
     }
@@ -51,6 +52,7 @@ public class CategoryMapperImpl implements CategoryMapper {
         categoryDto.setType( entity.getType() );
         categoryDto.setWeight( entity.getWeight() );
         categoryDto.setStatus( entity.getStatus() );
+        categoryDto.setCatpic( entity.getCatpic() );
         categoryDto.setCreateTime( entity.getCreateTime() );
         categoryDto.setUpdateTime( entity.getUpdateTime() );
 

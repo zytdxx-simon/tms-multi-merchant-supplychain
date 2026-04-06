@@ -50,6 +50,9 @@ public class CategoryDto implements Serializable {
     /** 分类状态 */
     private Integer status;
 
+    /** 分类图片 */
+    private String catpic;
+
     /** 创建时间 */
     private Date createTime;
 

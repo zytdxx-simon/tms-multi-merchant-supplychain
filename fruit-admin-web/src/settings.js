@@ -2,7 +2,7 @@ module.exports = {
   /**
    * @description 网站标题
    */
-  title: '集采采后台管理',
+  title: '福中旺后台管理',
   /**
    * @description 是否显示 tagsView
    */
@@ -42,9 +42,9 @@ module.exports = {
   /**
    * 底部文字，支持html语法
    */
-  footerTxt: '© 2022 西安秦荣亿商业运营管理有限公司',
+  footerTxt: '© 2026 福中旺（陕西）商贸有限公司',
   /**
    * 备案号
    */
-  caseNumber: '陕ICP备2022011936号-1'
+  caseNumber: '陕ICP备2026007004号-1'
 }

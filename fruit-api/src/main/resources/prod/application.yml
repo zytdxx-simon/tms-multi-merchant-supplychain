@@ -5,16 +5,16 @@ spring:
   profiles:
     active: prod
   datasource:
-    url: jdbc:mysql://172.18.0.1:36612/fruit?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/fruit?serverTimezone=Asia/Shanghai
     username: root
-    password: 'Zyt8051639'
+    password: 'Tly@aliyun'
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       connection-init-sql: set names utf8mb4
   redis:
-    host: 172.18.0.1
+    host: localhost
     port: 6379
-    password: Zyt8051639
+    password: 123456
     timeout: 60000
   servlet:
     multipart:
@@ -71,8 +71,8 @@ jwt:
 sms:
   # 阿里云短信
   dy:
-    access-key-id: LTAI5t7KfDJQokGi25X6eHhY
-    access-key-secret: zrQASltZEK6jUPVPuFa3mntLpN01pq
+    access-key-id: LTAI5tL3sKt4pS8ozHKMCzK5
+    access-key-secret: 753qJ84j5cQmilj3uE59x2RYvfo8iY
   # 光云短信
   gy:
     send-msg-url: http://dxapi2.superboss.cc/sms/sendSms
@@ -90,7 +90,7 @@ sms:
       secret: 123
 
 # 域名
-domain-host: https://fruit.qinrongyi.com
+domain-host: https://www.fuzhongwang.cn
 
 #***支付的比例***，即预先支付多少就可以提交订单成功，是0-1之间的数字，0表示不需要支付预付款（但是需要另外算运费），1表示支付全款。0.5表示支付50%
 pay-rate: 1
@@ -99,7 +99,7 @@ wx:
   # 支付配置
   pay:
     #微信公众号或者小程序等的appid
-    app-id: wxe3de7811cccf9f38
+    app-id: wxdc5046c85ba40db2
     #微信支付商户号
     mch-id: 1633589751
     #微信支付商户密钥

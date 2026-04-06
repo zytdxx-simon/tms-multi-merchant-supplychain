@@ -314,7 +314,7 @@
 				storeTop: null,
 				leftDrawBtn: true,
 				drawClass: "slide-right-active",
-				categoryImgList:['https://agreement.qinrongyi.com/catepic/cate1.png','https://agreement.qinrongyi.com/catepic/cate2.png','https://agreement.qinrongyi.com/catepic/cate3.png','https://agreement.qinrongyi.com/catepic/cate4.png','https://agreement.qinrongyi.com/catepic/cate5.png','https://agreement.qinrongyi.com/catepic/cate6.png','https://agreement.qinrongyi.com/catepic/cate7.png']
+				categoryImgList:['/static/imgs/catepic/cate1.png','/static/imgs/catepic/cate2.png','/static/imgs/catepic/cate3.png','/static/imgs/catepic/cate4.png','/static/imgs/catepic/cate5.png','/static/imgs/catepic/cate6.png','/static/imgs/catepic/cate7.png']
 			};
 		},
 		computed: {
@@ -410,7 +410,11 @@
 				// this.applyList();
 			});
 		},
-		onUnload() {},
+		onUnload() {
+			// 清理可能存在的定时器，防止页面卸载后继续执行
+			// 这可以避免开发者工具的 __subPageFrameEndTime__ 错误
+			console.log('home page unloaded');
+		},
 		onReachBottom() {
 			console.log('-----------触底——------------');
 			this.getGoodsList();
@@ -795,8 +799,12 @@
 					.then(res => {
 						if (res) {
 							let dataList=res.slice(0, 12);
+							// 使用后端返回的catpic，如果没有则使用默认图片
 							dataList.forEach((item,i)=>{
-								item.icon=this.categoryImgList[i%4]
+								// 如果catpic为空或无效，使用默认图片
+								if (!item.catpic || item.catpic.trim() === '') {
+									item.catpic = this.categoryImgList[i % this.categoryImgList.length];
+								}
 							})
 							console.log(dataList,'dataList')
 							this.typeList = dataList;

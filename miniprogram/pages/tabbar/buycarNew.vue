@@ -22,7 +22,7 @@
 							<view class="circle"></view>
 						</view> -->
 						<view class="circle1"></view>
-						<text class="text1">集采采</text>
+						<text class="text1">福中旺</text>
 					</view>
 					<view class="right-box flex-center">
 						<!-- <view class="action-btn">管理</view> -->

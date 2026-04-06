@@ -8,20 +8,12 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="eladmin-common" />
-        <module name="eladmin-system" />
-        <module name="eladmin-tools" />
-        <module name="eladmin-generator" />
         <module name="eladmin-logging" />
+        <module name="eladmin-system" />
+        <module name="eladmin-generator" />
+        <module name="eladmin-tools" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="eladmin" target="1.8" />
-      <module name="eladmin-common" target="1.8" />
-      <module name="eladmin-generator" target="1.8" />
-      <module name="eladmin-logging" target="1.8" />
-      <module name="eladmin-system" target="1.8" />
-      <module name="eladmin-tools" target="1.8" />
-    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">

@@ -11,9 +11,9 @@ export default {
 	},
 	onLoad(options) {
 		if (options.type == 1) {
-			this.url = `https://agreement.qinrongyi.com/#/home?type=privacy`;
+			this.url = `https://www.fuzhongwang.cn/agreement/#/home?type=privacy`;
 		} else {
-			this.url = `https://agreement.qinrongyi.com/#/home`;
+			this.url = `https://www.fuzhongwang.cn/agreement/#/home`;
 		}
 	},
 	methods: {}

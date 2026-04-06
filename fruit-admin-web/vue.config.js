@@ -51,7 +51,20 @@ module.exports = {
         '@': resolve('src'),
         '@crud': resolve('src/components/Crud')
       }
+    },
+    optimization: {
+    splitChunks: {
+      chunks: 'all', // 分割所有代码
+      cacheGroups: {
+        vendor: {
+          name: 'vendor',
+          test: /[\\/]node_modules[\\/]/,
+          priority: -10,
+          chunks: 'initial'
+        }
+      }
     }
+  }
   },
   chainWebpack(config) {
     config.plugins.delete('preload') // TODO: need test

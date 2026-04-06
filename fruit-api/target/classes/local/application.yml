@@ -71,8 +71,8 @@ jwt:
 sms:
   # 阿里云短信
   dy:
-    access-key-id: 123
-    access-key-secret: 123
+    access-key-id: LTAI5tL3sKt4pS8ozHKMCzK5
+    access-key-secret: 753qJ84j5cQmilj3uE59x2RYvfo8iY
   # 光云短信
   gy:
     send-msg-url: http://dxapi2.superboss.cc/sms/sendSms
@@ -132,9 +132,9 @@ wx:
     use-redis: true
     mp-config:
       # 小程序的appid
-      app-id: 123
-      # 小程序的appsecret
-      secret: 123
+      app-id: wxdc5046c85ba40db2
+      # 小程序的appsecret（请填写福中旺小程序的appsecret）
+      secret: 6a7a09cdf1fbacd13cc51a89a88a7790
       # 接口配置里的Token值 暂时不用管 todo
       token: 111
       # 接口配置里的EncodingAESKey值 暂时不用管 todo

@@ -134,6 +134,13 @@ file:
   maxSize: 100
   avatarMaxSize: 5
 
+# 图片上传到生产服务器目录
+image:
+  # 服务器上图片保存目录（末尾加/）
+  save-path: /opt/fruit/admfront/imgs/
+  # 图片访问 URL 前缀（通过 Nginx 静态资源服务）
+  access-url-prefix: https://fuzhongwang.cn/imgs
+
 oss:
   bucket: xianqinrong
   end-point: oss-cn-beijing.aliyuncs.com

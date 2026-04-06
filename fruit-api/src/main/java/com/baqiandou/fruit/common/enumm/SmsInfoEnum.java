@@ -20,7 +20,7 @@ public enum SmsInfoEnum {
      * 手机登录验证码
      * sign：就是阿里云的签名
      */
-    PHONE_LOGIN_VERIFY_CODE("phone_login_verify_code", SmsChannel.ALI_DAYU.getValue(), SmsChildChannel.YZM.getValue(),  10, 30, "SMS_249130081",  "西安秦荣食品有限公司", "您的验证码为{code}, 有效期为10分钟");
+    PHONE_LOGIN_VERIFY_CODE("phone_login_verify_code", SmsChannel.ALI_DAYU.getValue(), SmsChildChannel.YZM.getValue(),  10, 30, "SMS_333785080",  "福中旺", "您的验证码为{code}, 有效期为10分钟");
 
     @Getter
     private String value;

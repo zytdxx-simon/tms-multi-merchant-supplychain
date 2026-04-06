@@ -124,7 +124,7 @@
 </template>
 
 <script>
-import { upload } from '@/api/oss/ossApi'
+import { uploadImageToLocal } from '@/api/oss/ossApi'
 // import myUpload from 'vue-image-crop-upload'
 import { mapGetters } from 'vuex'
 import updatePass from './center/updatePass'
@@ -183,9 +183,9 @@ export default {
     store.dispatch('GetInfo').then(() => {})
   },
   methods: {
-    // 头像上传oss
+    // 头像上传到本地
     handlePicUpload(file) {
-      upload(this, file).then(res => {
+      uploadImageToLocal(file.file).then(res => {
         this.updateImage = res
       }).catch(e => {
         console.error(e)

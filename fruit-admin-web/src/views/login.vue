@@ -1,9 +1,9 @@
 <template>
   <div class="login">
-    <img src="~@/assets/images/logo.png" class="background_image">
+    <img src="~@/assets/images/fuzhongwang.jpg" class="background_image">
     <el-form ref="loginForm" :model="loginForm" :rules="loginRules" label-position="left" label-width="0px" class="login-form">
       <h3 class="title">
-        集采采
+        福中旺
       </h3>
       <el-form-item prop="username">
         <el-input v-model="loginForm.username" type="text" auto-complete="off" placeholder="账号">

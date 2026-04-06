@@ -35,6 +35,22 @@ export function uploadOSS(formData, url, onUploadProgress) {
 }
 
 /**
+ * 上传图片到本地服务器（fruit-admin-web/public/imgs 目录）
+ * @param {File} file - 原始文件对象
+ * @returns {Promise<string>} 图片可访问 URL
+ */
+export function uploadImageToLocal(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request({
+    url: 'api/upload/image',
+    method: 'post',
+    data: formData,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  }).then(res => res.url)
+}
+
+/**
  *
  * @param vue
  * @param file

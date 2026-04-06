@@ -14,7 +14,7 @@ export default {
 		formData: null, 
 		cityCode: '710000',
 		city: '',
-		alyUploadUrl:'https://xianqinrong.oss-cn-beijing.aliyuncs.com/',
+		alyUploadUrl:'https://www.fuzhongwang.cn/imgs/',
 		cityName:'西安'
 	},
 	onError(err) {

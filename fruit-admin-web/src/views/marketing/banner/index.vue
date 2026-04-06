@@ -229,9 +229,8 @@ import rrOperation from '@crud/RR.operation'
 import crudOperation from '@crud/CRUD.operation'
 import udOperation from '@crud/UD.operation'
 import pagination from '@crud/Pagination'
-import OssUploadModel from '@/utils/oss'
+import { uploadImageToLocal } from '@/api/oss/ossApi'
 import { isEmpty } from '@/utils/index'
-const ossUploadModel = new OssUploadModel()
 
 const defaultForm = { bannerId: null, title: null, type: null, url: null, goodsInfoCode: null, img: null, cityCode: null, status: null, createTime: null, updateTime: null }
 export default {
@@ -405,9 +404,11 @@ export default {
     },
     //  图片上传
     handleUpload(file) {
-      ossUploadModel.uploadImage(file).then((res)=>{
-        this.form.img = res
-        this.$refs['form'].clearValidate('goodsImg')
+      uploadImageToLocal(file.file).then((url) => {
+        this.form.img = url
+        this.$refs['form'].clearValidate('img')
+      }).catch(() => {
+        this.$message.error('图片上传失败')
       })
     },
     // 钩子：在获取表格数据之前执行，false 则代表不获取数据

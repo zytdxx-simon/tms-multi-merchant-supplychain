@@ -118,7 +118,7 @@ color: #FF5148;">
 						库存
 					</view>
 					<view class="value" style="color: #333333;" v-if="payload.stock>0">{{ payload.stock }}{{payload.priceUnit}}</view>
-					<image v-else src="https://agreement.qinrongyi.com/catepic/shouqing.png" mode="" style="width: 90rpx;height: 46rpx;"></image>
+					<image v-else src="/static/imgs/shouqing.png" mode="" style="width: 90rpx;height: 46rpx;"></image>
 				</view>
 				<view class="line d-flex d-c" style="border-bottom: 1px solid #eee;padding: 30rpx 0;">
 					<view class="title" style="font-size: 28rpx;color: #999999;margin-right: 48rpx;flex-shrink: 0;">

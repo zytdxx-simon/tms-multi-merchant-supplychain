@@ -1,7 +1,7 @@
 <template>
   <div class="dashboard-container">
     <div class="dashboard-editor-container">
-      <h1>欢迎来到集采采管理后台!!</h1>
+      <h1>欢迎来到福中旺管理后台!!</h1>
       <!-- <github-corner class="github-corner" />
 
       <panel-group @handleSetLineChartData="handleSetLineChartData" />
