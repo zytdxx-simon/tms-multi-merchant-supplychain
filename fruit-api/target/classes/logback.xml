@@ -10,7 +10,7 @@
 
     <!-- 配置日志输出目录文件夹以及进行重命名 -->
     <property name="PROJECT" value="fruit-service" />
-    <property name="ROOT" value="/Users/surjur/logs/docker/${PROJECT}/" />
+    <property name="ROOT" value="logs/${PROJECT}/" />
     <!-- 配置日志文件大小 -->
     <property name="FILESIZE" value="50MB" />
     <!-- 设置日志保留的时间，单位为天 -->

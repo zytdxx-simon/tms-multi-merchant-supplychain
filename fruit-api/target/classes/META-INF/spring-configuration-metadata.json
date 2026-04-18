@@ -192,6 +192,18 @@
       "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxPayProperties"
     },
     {
+      "name": "wx.pay.private-cert-path",
+      "type": "java.lang.String",
+      "description": "APIv3 商户证书路径（apiclient_cert.pem），用于自动提取证书序列号",
+      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxPayProperties"
+    },
+    {
+      "name": "wx.pay.private-key-path",
+      "type": "java.lang.String",
+      "description": "APIv3 RSA私钥路径（apiclient_key.pem），用于购物订单上报接口签名",
+      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxPayProperties"
+    },
+    {
       "name": "wx.pay.sub-app-id",
       "type": "java.lang.String",
       "description": "服务商模式下的子商户公众账号ID，普通模式请不要配置，请在配置文件中将对应项删除",

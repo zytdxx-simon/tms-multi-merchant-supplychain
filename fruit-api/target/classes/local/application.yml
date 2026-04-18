@@ -7,7 +7,7 @@ spring:
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/fruit?serverTimezone=Asia/Shanghai
     username: root
-    password: '8051639'
+    password: Tly@aliyun
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       connection-init-sql: set names utf8mb4
@@ -90,7 +90,7 @@ sms:
       secret: 123
 
 # 域名
-domain-host: https://test-fruit.abc.com
+domain-host: https://www.fuzhongwang.cn
 
 pay-rate: 1
 # 微信配置
@@ -98,11 +98,11 @@ wx:
   # 支付配置
   pay:
     #微信公众号或者小程序等的appid
-    app-id: 123
+    app-id: wxdc5046c85ba40db2
     #微信支付商户号
-    mch-id: 123
+    mch-id: 1742490518
     #微信支付商户密钥
-    mch-key: 123
+    mch-key: FUZHONGWANGfuzhongwang1234567890
     #服务商模式下的子商户号
     sub-mch-id:
     # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）
