@@ -77,7 +77,8 @@ public class WeixinPay implements Pay {
         request.setBody(unifiedTradeRequest.getBody())
             .setOutTradeNo(unifiedTradeRequest.getOrderNo())
             .setTotalFee(Convert.toInt(unifiedTradeRequest.getAmount().multiply(Convert.toBigDecimal(100))))
-            .setSpbillCreateIp(unifiedTradeRequest.getClientIp());
+            .setSpbillCreateIp(unifiedTradeRequest.getClientIp())
+            .setSignType(WxPayConstants.SignType.MD5);  // 强制指定签名类型为MD5
         if(StrUtil.isNotEmpty(unifiedTradeRequest.getTradeType())) {
             request.setTradeType(unifiedTradeRequest.getTradeType());
         } else {
@@ -103,7 +104,71 @@ public class WeixinPay implements Pay {
             if (Channel.WECHAT_PUBLIC_ACCOUNT.getValue().equals(unifiedTradeRequest.getPlatform())) {
                 wxPayService.getConfig().setAppId(mpAppId);
             }
+            
+            // 打印签名前的完整信息，用于调试
+            System.out.println("\n========== 【微信支付签名调试信息】 ==========");
+            System.out.println("【签名前参数】");
+            System.out.println("appId: " + wxPayService.getConfig().getAppId());
+            System.out.println("mchId: " + wxPayService.getConfig().getMchId());
+            System.out.println("mchKey: " + wxPayService.getConfig().getMchKey());
+            System.out.println("body: " + request.getBody());
+            System.out.println("outTradeNo: " + request.getOutTradeNo());
+            System.out.println("totalFee: " + request.getTotalFee());
+            System.out.println("spbillCreateIp: " + request.getSpbillCreateIp());
+            System.out.println("tradeType: " + request.getTradeType());
+            System.out.println("signType: " + request.getSignType());
+            System.out.println("openid: " + request.getOpenid());
+            System.out.println("notifyUrl: " + request.getNotifyUrl());
+            
             request.checkAndSign(wxPayService.getConfig());
+            
+            // 打印签名后的信息
+            System.out.println("\n【签名后参数】");
+            System.out.println("sign: " + request.getSign());
+            System.out.println("nonceStr: " + request.getNonceStr());
+            
+            // 使用SDK的方式重新计算签名，验证是否一致
+            java.util.Map<String, String> signParams = new java.util.HashMap<>();
+            signParams.put("appid", wxPayService.getConfig().getAppId());
+            signParams.put("body", request.getBody());
+            signParams.put("mch_id", wxPayService.getConfig().getMchId());
+            signParams.put("nonce_str", request.getNonceStr());
+            signParams.put("notify_url", request.getNotifyUrl());
+            signParams.put("openid", request.getOpenid());
+            signParams.put("out_trade_no", request.getOutTradeNo());
+            signParams.put("sign_type", request.getSignType());
+            signParams.put("spbill_create_ip", request.getSpbillCreateIp());
+            signParams.put("total_fee", String.valueOf(request.getTotalFee()));
+            signParams.put("trade_type", request.getTradeType());
+            
+            String calculatedSign = SignUtils.createSign(signParams, WxPayConstants.SignType.MD5,
+                    wxPayService.getConfig().getMchKey(), new String[0]);
+            
+            System.out.println("\n【SDK签名验证】");
+            System.out.println("SDK计算的签名: " + calculatedSign);
+            System.out.println("request中的签名: " + request.getSign());
+            if (calculatedSign.equals(request.getSign())) {
+                System.out.println("✅ 两次签名一致");
+            } else {
+                System.out.println("❌ 两次签名不一致！");
+            }
+            
+            // 打印完整的签名字符串（用于验证）
+            System.out.println("\n【完整签名字符串】（用于MD5验证）");
+            System.out.println("appid=" + wxPayService.getConfig().getAppId() 
+                + "&body=" + request.getBody()
+                + "&mch_id=" + wxPayService.getConfig().getMchId()
+                + "&nonce_str=" + request.getNonceStr()
+                + "&notify_url=" + request.getNotifyUrl()
+                + "&openid=" + request.getOpenid()
+                + "&out_trade_no=" + request.getOutTradeNo()
+                + "&sign_type=" + request.getSignType()
+                + "&spbill_create_ip=" + request.getSpbillCreateIp()
+                + "&total_fee=" + request.getTotalFee()
+                + "&trade_type=" + request.getTradeType()
+                + "&key=" + wxPayService.getConfig().getMchKey());
+            System.out.println("========== 【微信支付签名调试信息结束】 ==========\n");
+            
             wxPayUnifiedOrderResult = wxPayService.unifiedOrder(request);
             payResponse.setCode(wxPayUnifiedOrderResult.getReturnCode())
                     .setMsg(wxPayUnifiedOrderResult.getReturnMsg());

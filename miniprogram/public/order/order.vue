@@ -377,13 +377,17 @@ export default {
 							}, 2000);
 						},
 						fail: function(err) {
-							uni.showToast({
-								title: '取消支付',
-								icon: 'success',
-								duration: 3000
+							console.log('支付fail:' + JSON.stringify(err));
+							var errMsg = err.errMsg || '';
+							var errCode = err.errCode || '';
+							var title = (errCode === -2 || errMsg.indexOf('cancel') > -1)
+								? '已取消支付'
+								: ('支付失败[' + errCode + ']');
+							uni.showModal({
+								title: '支付提示',
+								content: title + '\n' + errMsg,
+								showCancel: false
 							});
-
-							console.log('fail:' + JSON.stringify(err));
 						}
 					});
 				}

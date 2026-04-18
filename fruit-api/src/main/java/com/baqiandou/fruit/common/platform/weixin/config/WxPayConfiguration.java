@@ -1,6 +1,7 @@
 package com.baqiandou.fruit.common.platform.weixin.config;
 
 import com.github.binarywang.wxpay.config.WxPayConfig;
+import com.github.binarywang.wxpay.constant.WxPayConstants;
 import com.github.binarywang.wxpay.service.WxPayService;
 import com.github.binarywang.wxpay.service.impl.WxPayServiceImpl;
 import lombok.AllArgsConstructor;
@@ -31,6 +32,9 @@ public class WxPayConfiguration {
     payConfig.setSubAppId(StringUtils.trimToNull(this.properties.getSubAppId()));
     payConfig.setSubMchId(StringUtils.trimToNull(this.properties.getSubMchId()));
     payConfig.setKeyPath(StringUtils.trimToNull(this.properties.getKeyPath()));
+    
+    // 强制指定签名类型为MD5
+    payConfig.setSignType(WxPayConstants.SignType.MD5);
 
     // 可以指定是否使用沙箱环境
     payConfig.setUseSandboxEnv(false);

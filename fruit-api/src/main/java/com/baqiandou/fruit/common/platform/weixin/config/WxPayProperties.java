@@ -41,4 +41,14 @@ public class WxPayProperties {
    */
   private String keyPath;
 
+  /**
+   * APIv3 RSA私钥路径（apiclient_key.pem），用于购物订单上报接口签名
+   */
+  private String privateKeyPath;
+
+  /**
+   * APIv3 商户证书路径（apiclient_cert.pem），用于自动提取证书序列号
+   */
+  private String privateCertPath;
+
 }

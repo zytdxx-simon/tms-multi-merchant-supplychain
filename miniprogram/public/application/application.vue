@@ -34,7 +34,7 @@
 		</view>
 
 		<view class="line-box">
-			<view class="title">门店地址</view>
+			<view class="title"><text style="color:#ff4444;">*</text>门店地址</view>
 			<view
 				v-if="!form || (form && form.province == '')"
 				class="tips-gray"
@@ -403,21 +403,20 @@ export default {
 			// 	});
 			// 	return false;
 			// }
-			if (
-				!this.form.storeName ||
-				!this.form.province ||
-				!this.form.city ||
-				!this.form.address ||
-				!this.form.contactPhone ||
-				!this.form.contactName ||
-				!this.form.lon ||
-				!this.form.lat
-			) {
-				uni.showToast({
-					title: '请将申请单完整填写',
-					icon: 'none',
-					duration: 2000
-				});
+			if (!this.form.contactName) {
+				uni.showToast({ title: '请填写联系人', icon: 'none', duration: 2000 });
+				return false;
+			}
+			if (!this.form.contactPhone) {
+				uni.showToast({ title: '请填写手机号码', icon: 'none', duration: 2000 });
+				return false;
+			}
+			if (!this.form.storeName) {
+				uni.showToast({ title: '请填写门店名称', icon: 'none', duration: 2000 });
+				return false;
+			}
+			if (!this.form.province) {
+				uni.showToast({ title: '请选择门店地址', icon: 'none', duration: 2000 });
 				return false;
 			}
 			this.$apis.applySubmit(this.form).then(res => {

@@ -7,7 +7,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/fruit?serverTimezone=Asia/Shanghai
     username: root
-    password: 'Tly@aliyun'
+    password: Tly@aliyun
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       connection-init-sql: set names utf8mb4
@@ -101,13 +101,17 @@ wx:
     #微信公众号或者小程序等的appid
     app-id: wxdc5046c85ba40db2
     #微信支付商户号
-    mch-id: 1633589751
+    mch-id: 1742490518
     #微信支付商户密钥
-    mch-key: QINRONGYI1234567qinrongyi1234567
+    mch-key: FUZHONGWANGfuzhongwang1234567890
     #服务商模式下的子商户号
     sub-mch-id:
     # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）
     key-path: "classpath:${spring.profiles.active}/cert/wxpay/apiclient_cert.p12"
+    # APIv3 RSA私钥路径（购物订单上报接口签名用）
+    private-key-path: "classpath:prod/cert/wxpay/apiclient_key.pem"
+    # APIv3 商户证书路径（自动提取证书序列号用）
+    private-cert-path: "classpath:prod/cert/wxpay/apiclient_cert.pem"
     # 运费支付回调地址
     notify-url: ${domain-host}/wechat/notify
     # 货款支付回调地址
@@ -133,9 +137,9 @@ wx:
     use-redis: true
     mp-config:
       # 小程序的appid
-      app-id: wxe3de7811cccf9f38
+      app-id: wxdc5046c85ba40db2
       # 小程序的appsecret
-      secret: cc9521406fa437e9529a347405b42025
+      secret: 6a7a09cdf1fbacd13cc51a89a88a7790
       # 接口配置里的Token值 暂时不用管 todo
       token: 111
       # 接口配置里的EncodingAESKey值 暂时不用管 todo

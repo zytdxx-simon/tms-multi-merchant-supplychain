@@ -18,6 +18,7 @@ import com.baqiandou.fruit.common.platform.PayFactory;
 import com.baqiandou.fruit.common.platform.constant.PayConstant;
 import com.baqiandou.fruit.common.platform.request.RefundRequest;
 import com.baqiandou.fruit.common.platform.response.PayResponse;
+import com.baqiandou.fruit.common.platform.weixin.WxPayV3ShoppingOrderService;
 import com.baqiandou.fruit.common.platform.weixin.impl.DriverWxMaOauth2;
 import com.baqiandou.fruit.common.platform.weixin.impl.WxMaOauth2;
 import com.baqiandou.fruit.common.util.LogUtil;
@@ -78,32 +79,80 @@ public class WechatServiceImpl implements WechatService {
     @Resource
     private PayFactory payFactory;
 
+    @Resource
+    private WxPayV3ShoppingOrderService wxPayV3ShoppingOrderService;
+
     @Override
     public String login(LoginParam loginParam) {
+        log.info("【WechatService.login】开始执行");
+        log.info("code: {}", loginParam.getCode());
+        log.info("userType: {}", loginParam.getUserType());
+        
         WxMaJscode2SessionResult sessionData;
-        if (UserTypeEnum.DRIVER.getValue().equals(loginParam.getUserType())) {
-            sessionData = driverWxMaOauth2.getSessionData(loginParam.getCode());
-        } else {
-            sessionData = wxMaOauth2.getSessionData(loginParam.getCode());
+        try {
+            if (UserTypeEnum.DRIVER.getValue().equals(loginParam.getUserType())) {
+                log.info("使用司机端小程序配置");
+                sessionData = driverWxMaOauth2.getSessionData(loginParam.getCode());
+            } else {
+                log.info("使用商户端小程序配置");
+                sessionData = wxMaOauth2.getSessionData(loginParam.getCode());
+            }
+            
+            log.info("获取sessionData成功");
+            log.info("openid: {}", sessionData.getOpenid());
+            log.info("sessionKey: {}", sessionData.getSessionKey() != null ? "****" : "null");
+            log.info("unionid: {}", sessionData.getUnionid());
+        } catch (Exception e) {
+            log.error("获取sessionData失败", e);
+            log.error("错误信息: {}", e.getMessage());
+            throw new BizException("获取微信会话信息失败: " + e.getMessage());
         }
+        
         //把session key 存入redis
-        redisUtil.set(
-                RedisKey.SESSION_KEY_PREFIX.getValue() + sessionData.getOpenid(),
-                sessionData.getSessionKey(),
-                3600 * 24 * 30
-        );
-        UserThirdAccountInfoEntity userThirdAccountInfoEntity = userThirdAccountInfoDao.lambdaQuery()
-                .eq(UserThirdAccountInfoEntity::getThirdAccountUid, sessionData.getOpenid())
-                .eq(UserThirdAccountInfoEntity::getChannel, loginParam.userClientParam().getChannel())
-                .one();
-        if (ObjectUtil.isNull(userThirdAccountInfoEntity)) {
-            UserThirdAccountInfoEntity userThirdAccountInfoEntityInsert = new UserThirdAccountInfoEntity();
-            userThirdAccountInfoEntityInsert.setThirdAccountUid(sessionData.getOpenid())
-                    .setThirdAccountPlatformId(sessionData.getUnionid())
-                    .setChannel(loginParam.userClientParam().getChannel());
-            userThirdAccountInfoDao.save(userThirdAccountInfoEntityInsert);
+        try {
+            String redisKey = RedisKey.SESSION_KEY_PREFIX.getValue() + sessionData.getOpenid();
+            log.info("存储sessionKey到Redis");
+            log.info("Redis Key: {}", redisKey);
+            
+            redisUtil.set(
+                    redisKey,
+                    sessionData.getSessionKey(),
+                    3600 * 24 * 30
+            );
+            log.info("sessionKey存储成功，过期时间: 30天");
+        } catch (Exception e) {
+            log.error("存储sessionKey到Redis失败", e);
+            throw new BizException("存储会话信息失败: " + e.getMessage());
+        }
+        
+        try {
+            String channel = loginParam.userClientParam().getChannel();
+            log.info("查询第三方账号绑定信息");
+            log.info("openid: {}", sessionData.getOpenid());
+            log.info("channel: {}", channel);
+            
+            UserThirdAccountInfoEntity userThirdAccountInfoEntity = userThirdAccountInfoDao.lambdaQuery()
+                    .eq(UserThirdAccountInfoEntity::getThirdAccountUid, sessionData.getOpenid())
+                    .eq(UserThirdAccountInfoEntity::getChannel, channel)
+                    .one();
+            
+            if (ObjectUtil.isNull(userThirdAccountInfoEntity)) {
+                log.info("未找到绑定信息，创建新的绑定记录");
+                UserThirdAccountInfoEntity userThirdAccountInfoEntityInsert = new UserThirdAccountInfoEntity();
+                userThirdAccountInfoEntityInsert.setThirdAccountUid(sessionData.getOpenid())
+                        .setThirdAccountPlatformId(sessionData.getUnionid())
+                        .setChannel(channel);
+                userThirdAccountInfoDao.save(userThirdAccountInfoEntityInsert);
+                log.info("绑定记录创建成功，thirdAccountId: {}", userThirdAccountInfoEntityInsert.getThirdAccountId());
+            } else {
+                log.info("已存在绑定记录，thirdAccountId: {}", userThirdAccountInfoEntity.getThirdAccountId());
+            }
+        } catch (Exception e) {
+            log.error("处理第三方账号绑定失败", e);
+            throw new BizException("处理账号绑定失败: " + e.getMessage());
         }
 
+        log.info("【WechatService.login】执行完成，返回openid: {}", sessionData.getOpenid());
         return sessionData.getOpenid();
     }
 
@@ -160,6 +209,13 @@ public class WechatServiceImpl implements WechatService {
                         .set(OrderInfoEntity::getFreightAmount, orderInfoOpt.get().getNeedFreightAmount())
                         .set(OrderInfoEntity::getPayTime, new Date())
                         .update();
+                // 支付成功后异步上报发货信息（满足微信2025年强制接入要求，解除 banned 封禁）
+                wxPayV3ShoppingOrderService.uploadShippingInfo(
+                        wxPayOrderNotifyResult.getTransactionId(),
+                        wxPayOrderNotifyResult.getOpenid(),
+                        wxPayOrderNotifyResult.getOutTradeNo(),
+                        "生鲜配送订单"
+                );
             }
         } else {
             logUtil.sendCustomLog("WechatServiceImpl.notify.pay.fail", wxPayOrderNotifyResult, null, null);

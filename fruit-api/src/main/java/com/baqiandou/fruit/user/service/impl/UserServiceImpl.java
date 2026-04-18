@@ -83,45 +83,89 @@ public class UserServiceImpl implements UserService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public UserDTO login(LoginParam loginParam) {
+        log.info("【UserServiceImpl.login】开始执行");
+        log.info("登录方式: {}", loginParam.getLoginType());
+        
         LoginTypeEnum loginTypeEnum = LoginTypeEnum.getByValue(loginParam.getLoginType());
         switch (loginTypeEnum) {
             case AUTH:
+                log.info("使用授权登录方式");
                 MaGetPhoneInfoRequest maGetPhoneInfoRequest = new MaGetPhoneInfoRequest();
                 maGetPhoneInfoRequest.setOpenId(loginParam.getOpenId())
                         .setIv(loginParam.getIv())
                         .setEncryptedData(loginParam.getEncryptedData())
                         .setSignature(loginParam.getSignature())
                         .setRawData(loginParam.getRawData());
+                
+                log.info("开始解密手机号");
+                log.info("openId: {}", loginParam.getOpenId());
+                log.info("encryptedData长度: {}", loginParam.getEncryptedData() != null ? loginParam.getEncryptedData().length() : 0);
+                log.info("iv长度: {}", loginParam.getIv() != null ? loginParam.getIv().length() : 0);
+                
                 WxMaPhoneNumberInfo phoneInfo;
-                if (UserTypeEnum.DRIVER.getValue().equals(loginParam.getUserType())) {
-                    phoneInfo = driverWxMaOauth2.getPhoneInfo(maGetPhoneInfoRequest);
-                } else {
-                    phoneInfo = wxMaOauth2.getPhoneInfo(maGetPhoneInfoRequest);
+                try {
+                    if (UserTypeEnum.DRIVER.getValue().equals(loginParam.getUserType())) {
+                        log.info("使用司机端解密");
+                        phoneInfo = driverWxMaOauth2.getPhoneInfo(maGetPhoneInfoRequest);
+                    } else {
+                        log.info("使用商户端解密");
+                        phoneInfo = wxMaOauth2.getPhoneInfo(maGetPhoneInfoRequest);
+                    }
+                    
+                    if (phoneInfo != null) {
+                        loginParam.setPhone(phoneInfo.getPhoneNumber());
+                        log.info("手机号解密成功: {}", phoneInfo.getPhoneNumber());
+                    } else {
+                        log.error("手机号解密返回null");
+                        throw new BizException("手机号解密失败");
+                    }
+                } catch (Exception e) {
+                    log.error("手机号解密失败", e);
+                    log.error("错误信息: {}", e.getMessage());
+                    throw new BizException("手机号解密失败: " + e.getMessage());
                 }
-                loginParam.setPhone(phoneInfo.getPhoneNumber());
                 break;
             case SMS:
+                log.info("使用短信验证码登录");
+                log.info("手机号: {}", loginParam.getPhone());
                 Object verifyCode = redisUtil.get(SmsRedisKeyEnum.LOGIN_PHONE_VERIFY_CODE.getValue() + loginParam.getPhone());
                 if (ObjectUtil.isEmpty(verifyCode)) {
+                    log.error("验证码已过期");
                     throw new BizException("验证码过期，请重新获取");
                 }
                 if (!Convert.toStr(verifyCode).equals(loginParam.getVerifyCode())) {
+                    log.error("验证码错误");
                     throw new BizException("验证码错误");
                 }
+                log.info("验证码验证成功");
                 break;
             default:
+                log.error("登录方式错误: {}", loginParam.getLoginType());
                 throw new BizException("登录方式错误");
         }
+        
         if (StrUtil.isEmpty(loginParam.getPhone())) {
+            log.error("手机号码为空");
             throw new BizException("手机号码获取失败，请联系管理员");
         }
 
+        log.info("开始保存或更新用户信息");
         UserDTO userDTO = saveOrUpdateUser(loginParam);
+        log.info("用户信息保存成功，userInfoCode: {}", userDTO.getUserInfoCode());
 
         //获取角色状态和角色id
+        log.info("开始获取用户权限");
         RolePermissionDTO rolePermissionDTO = rolePermission(userDTO);
         userDTO.setRolePermission(rolePermissionDTO.getPermission());
+        log.info("用户权限: {}", rolePermissionDTO.getPermission());
+        
+        if (rolePermissionDTO.getPermission() == 3) {
+            log.info("用户已认证，可以正常下单");
+        } else {
+            log.info("用户未认证，需要提交商户申请");
+        }
 
+        log.info("【UserServiceImpl.login】执行完成");
         return userDTO;
     }
 

@@ -50,11 +50,26 @@ public class WechatController {
      */
     @PostMapping("/login")
     public JsonResult login(@RequestBody @Valid LoginParam loginParam) {
-        String openId = wechatService.login(loginParam);
-        Map<String, String> map = new HashMap<>(1);
-        map.put("openId", openId);
-
-        return JsonResult.success(map);
+        log.info("========== 【微信登录接口调试】 ==========");
+        log.info("请求参数: code={}, userType={}", loginParam.getCode(), loginParam.getUserType());
+        
+        try {
+            String openId = wechatService.login(loginParam);
+            log.info("获取openId成功: {}", openId);
+            
+            Map<String, String> map = new HashMap<>(1);
+            map.put("openId", openId);
+            
+            log.info("返回结果: {}", map);
+            log.info("=========================================");
+            
+            return JsonResult.success(map);
+        } catch (Exception e) {
+            log.error("微信登录失败", e);
+            log.error("错误信息: {}", e.getMessage());
+            log.info("=========================================");
+            throw e;
+        }
     }
 
 

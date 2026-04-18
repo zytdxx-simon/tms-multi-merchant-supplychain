@@ -7,6 +7,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.baqiandou.fruit.common.constant.Constant;
 import com.baqiandou.fruit.common.db.dao.ActivityGoodsInfoDao;
 import com.baqiandou.fruit.common.db.dao.AreaGoodsInfoDao;
 import com.baqiandou.fruit.common.db.dao.FreightTemplateDao;
@@ -191,6 +192,15 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 .eq(StoreInfoEntity::getStoreInfoCode, refreshParam.getStoreInfoCode())
                 .one();
 
+        // 获取cityCode，与商品列表逻辑保持一致：为空时使用默认城市（西安）
+        String cityCode = (storeInfo != null && StrUtil.isNotEmpty(storeInfo.getCityCode()))
+                ? storeInfo.getCityCode()
+                : Constant.DEFAULT_CITY;
+        log.info("购物车refresh，storeInfoCode={}，cityCode={}（门店cityCode={}）",
+                refreshParam.getStoreInfoCode(),
+                cityCode,
+                storeInfo != null ? storeInfo.getCityCode() : "门店不存在");
+
         Object cart = redisUtil.get(ShoppingCartKeyEnum.SHOPPING_CART.getValue() + refreshParam.getStoreInfoCode());
         ShoppingCartDetailDTO shoppingCartDetailDTO = null;
         if (ObjectUtil.isNotNull(cart)) {
@@ -212,7 +222,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 //区域商品
                 if (areaGoodsCodeList.size() > 0) {
                     List<ShoppingCartRefreshAreaGoodsDTO> shoppingCartRefreshAreaGoodsDTOS = goodsInfoMapper
-                            .shoppingCartAreaGoodsList(areaGoodsCodeList, storeInfo.getCityCode());
+                            .shoppingCartAreaGoodsList(areaGoodsCodeList, cityCode);
                     shoppingCartRefreshAreaGoodsDTOS.forEach(goods -> {
                         ShoppingCartRefreshGoodsDetailDTO goodsDTO = findGoods(goods.getGoodsInfoCode(), effective);
                         //将goods的属性值拷贝到goodsDTO
@@ -233,7 +243,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 //活动商品
                 if (activityGoodsCodeList.size() > 0) {
                     List<ShoppingCartRefreshActivityGoodsDTO> shoppingCartRefreshActivityGoodsDTOS = goodsInfoMapper
-                            .shoppingCartActivityGoodsList(activityGoodsCodeList, storeInfo.getCityCode());
+                            .shoppingCartActivityGoodsList(activityGoodsCodeList, cityCode);
                     shoppingCartRefreshActivityGoodsDTOS.forEach(goods -> {
                         ShoppingCartRefreshGoodsDetailDTO goodsDTO = findGoods(goods.getGoodsInfoCode(), effective);
                         //将goods的属性值拷贝到goodsDTO

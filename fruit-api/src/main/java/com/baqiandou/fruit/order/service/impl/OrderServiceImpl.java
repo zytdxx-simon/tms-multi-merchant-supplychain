@@ -40,6 +40,7 @@ import com.baqiandou.fruit.order.param.*;
 import com.baqiandou.fruit.order.service.OrderService;
 import com.baqiandou.fruit.user.dto.UserDTO;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -110,6 +111,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Resource
     private GoodsInfoDao goodsInfoDao;
+
+    @Autowired
+    private com.baqiandou.fruit.common.platform.weixin.WxPayV3ShoppingOrderService wxPayV3ShoppingOrderService;
 
     @Override
     public OrderConfirmDTO confirm(OrderConfirmParam orderConfirmParam) {
@@ -230,10 +234,38 @@ public class OrderServiceImpl implements OrderService {
         }*/
 
         UnifiedTradeRequest unifiedTradeRequest = new UnifiedTradeRequest();
+
+        // 查询订单商品名称，填入description字段（微信2025新要求：必须填写真实商品描述）
+        List<OrderGoodsEntity> orderGoodsList = orderGoodsDao.lambdaQuery()
+                .eq(OrderGoodsEntity::getOrderNo, orderInfoEntity.getOrderNo())
+                .list();
+        String goodsDescription = "订单商品";
+        if (orderGoodsList != null && !orderGoodsList.isEmpty()) {
+            goodsDescription = orderGoodsList.stream()
+                    .map(g -> g.getGoodsName())
+                    .filter(name -> name != null && !name.isEmpty())
+                    .distinct()
+                    .collect(java.util.stream.Collectors.joining("、"));
+            if (goodsDescription.length() > 120) {
+                goodsDescription = goodsDescription.substring(0, 120) + "等";
+            }
+            if (goodsDescription.isEmpty()) {
+                goodsDescription = "订单商品";
+            }
+        }
+        log.info("统一下单description={}", goodsDescription);
+
+        // 微信2025年订单管理强制要求：异步上报购物订单信息（失败不影响支付流程）
+        wxPayV3ShoppingOrderService.uploadShoppingOrder(
+                orderInfoEntity.getOrderNo(),
+                userDTO.getThirdAccountUid(),
+                orderGoodsList
+        );
+
         unifiedTradeRequest.setOrderNo(orderInfoEntity.getOrderNo())
                 //.setAmount(orderInfoEntity.getNeedFreightAmount())
                 .setAmount(orderInfoEntity.getNeedForePayAmount())
-                .setBody("订单金额[" + orderInfoEntity.getOrderNo() + "]")
+                .setBody(goodsDescription)
                 .setPlatform(Channel.WECHAT_MINI_PROGRAM.getValue())
                 .setClientIp(payFreightParam.getClientIp())
                 .setThirdAccountId(userDTO.getThirdAccountUid());

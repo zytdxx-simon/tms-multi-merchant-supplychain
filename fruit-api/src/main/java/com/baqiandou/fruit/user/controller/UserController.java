@@ -30,13 +30,36 @@ public class UserController {
 
     @PostMapping("/login")
     public JsonResult login(@RequestBody @Valid LoginParam loginParam, HttpServletResponse response) {
+        log.info("========== 【用户登录接口调试】 ==========");
+        log.info("请求参数:");
+        log.info("  loginType: {}", loginParam.getLoginType());
+        log.info("  userType: {}", loginParam.getUserType());
+        log.info("  openId: {}", loginParam.getOpenId());
+        log.info("  phone: {}", loginParam.getPhone());
+        log.info("  encryptedData: {}", loginParam.getEncryptedData() != null ? "****" : "null");
+        log.info("  iv: {}", loginParam.getIv() != null ? "****" : "null");
+        
         try {
             UserDTO userDTO = userService.login(loginParam);
+            
+            log.info("登录成功");
+            log.info("  userInfoCode: {}", userDTO.getUserInfoCode());
+            log.info("  phone: {}", userDTO.getPhone());
+            log.info("  rolePermission: {}", userDTO.getRolePermission());
+            log.info("  token: {}", userDTO.getToken() != null ? "****" : "null");
+            
             //不向用户暴露加密盐
             userDTO.setLoginSalt(null);
             response.setHeader("x-auth-token", userDTO.getToken());
+            
+            log.info("token已设置到响应头");
+            log.info("=========================================");
+            
             return JsonResult.success(userDTO);
         } catch (Exception e) {
+            log.error("用户登录失败", e);
+            log.error("错误信息: {}", e.getMessage());
+            log.info("=========================================");
             logUtil.sendCustomLog("UserController.login.Exception", loginParam, null, e);
             return JsonResult.error(e.getMessage());
         }

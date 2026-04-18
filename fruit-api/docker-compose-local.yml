@@ -5,7 +5,7 @@ services:
     container_name: fruit-service
     restart: always
     volumes:
-      - /Users/surjur/logs/docker/fruit-service:/data/logs/fruit-service
+      - ./logs/docker/fruit-service:/data/logs/fruit-service
     networks:
       - bqd-net
     ports:

@@ -4,7 +4,7 @@ export const ENVIRONMENT = 0;
 export const MINI_VERSIONS = "1.0.1";
 
 const TEST_URL = "http://localhost:18000"; //测试环境
-const RUN_URL = "https://fruit.qinrongyi.com"; //生产环境
+const RUN_URL = "https://www.fuzhongwang.cn"; //生产环境
 
 let BASE_URL = ENVIRONMENT ? RUN_URL : TEST_URL;
 

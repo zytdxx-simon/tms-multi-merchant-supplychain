@@ -9,6 +9,7 @@ import com.baqiandou.fruit.common.exceptions.BizException;
 import com.baqiandou.fruit.common.platform.weixin.request.MaGetAuthInfoRequest;
 import com.baqiandou.fruit.common.platform.weixin.request.MaGetPhoneInfoRequest;
 import me.chanjar.weixin.common.error.WxErrorException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import javax.annotation.Resource;
  * @author surjur
  */
 @Service
+@Slf4j
 public class WxMaOauth2 {
 
     @Resource
@@ -46,15 +48,45 @@ public class WxMaOauth2 {
     }
 
     public WxMaPhoneNumberInfo getPhoneInfo(MaGetPhoneInfoRequest maGetPhoneInfoRequest) {
-        String sessionKey = redisTemplate.opsForValue().get(RedisKey.SESSION_KEY_PREFIX.getValue() + maGetPhoneInfoRequest.getOpenId());
-
-        // 用户信息校验
-//        if (!wxMaService.getUserService().checkUserInfo(sessionKey, bindPhoneParam.getRawData(), bindPhoneParam.getSignature())) {
-//            throw new BizException("getPhoneInfo: 校验用户加密信息失败");
-//        }
+        log.info("【WxMaOauth2.getPhoneInfo】开始执行");
+        log.info("openId: {}", maGetPhoneInfoRequest.getOpenId());
+        
+        String redisKey = RedisKey.SESSION_KEY_PREFIX.getValue() + maGetPhoneInfoRequest.getOpenId();
+        log.info("Redis Key: {}", redisKey);
+        
+        String sessionKey = redisTemplate.opsForValue().get(redisKey);
+        
+        if (sessionKey == null) {
+            log.error("sessionKey不存在，可能已过期");
+            throw new BizException("登录会话已过期，请重新登录");
+        }
+        
+        log.info("sessionKey获取成功: {}", sessionKey != null ? "****" : "null");
+        log.info("encryptedData: {}", maGetPhoneInfoRequest.getEncryptedData() != null ? "****" : "null");
+        log.info("iv: {}", maGetPhoneInfoRequest.getIv());
 
         // 解密
-        return wxMaService.getUserService().getPhoneNoInfo(sessionKey, maGetPhoneInfoRequest.getEncryptedData(), maGetPhoneInfoRequest.getIv());
+        try {
+            log.info("开始解密手机号");
+            WxMaPhoneNumberInfo phoneInfo = wxMaService.getUserService().getPhoneNoInfo(
+                sessionKey, 
+                maGetPhoneInfoRequest.getEncryptedData(), 
+                maGetPhoneInfoRequest.getIv()
+            );
+            
+            if (phoneInfo != null) {
+                log.info("手机号解密成功: {}", phoneInfo.getPhoneNumber());
+            } else {
+                log.error("手机号解密返回null");
+            }
+            
+            return phoneInfo;
+        } catch (Exception e) {
+            log.error("手机号解密失败", e);
+            log.error("错误类型: {}", e.getClass().getName());
+            log.error("错误信息: {}", e.getMessage());
+            throw new BizException("手机号解密失败: " + e.getMessage());
+        }
     }
 
 }

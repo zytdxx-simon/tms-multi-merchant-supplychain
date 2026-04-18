@@ -3,11 +3,11 @@ const CONFIG = {
 	development: {
 		loginTitleTxt: "福中旺", // 登录页标题
 		copyrightTxt: "福中旺v1.0", // 版本信息
-		assetsPath: "http://localhost:8013/imgs", // 静态资源路径（本地开发）
-		baseUrl: "http://localhost:18000", // 本地开发环境
-		//baseUrl: "https://www.fuzhongwang.cn", // 生产环境
+		assetsPath: "https://www.fuzhongwang.cn/imgs", // 静态资源路径
+		baseUrl: "https://www.fuzhongwang.cn", // 线上服务器（Nginx代理）
+		//baseUrl: "http://localhost:18000", // 本地开发环境
 		tokenKey: "WECHAT_TRADE", // 登录标识
-		testOpenId: "wx315eac1bb655c150", // 小程序测试openId
+		testOpenId: "wxdc5046c85ba40db2", // 小程序测试openId
 		forcedLogin: false, // touristMode游客模式下APP是否强制用户登录 场景：当用户进入登录页面后无法后退。
 		touristMode: true, // APP是否开启游客模式， 游客模式true开启：APP打开后可以进入首页和无权限的页面，游客模式false关闭：APP打开后首先需要登录才能进入， 此时forcedLogin配置项失效。
 	},
@@ -17,9 +17,9 @@ const CONFIG = {
 		loginTitleTxt: "福中旺", // 登录页标题
 		copyrightTxt: "福中旺v1.0", // 版本信息
 		assetsPath: "https://www.fuzhongwang.cn/imgs", // 静态资源路径
-		baseUrl: "https://www.fuzhongwang.cn", // 生产环境
+		baseUrl: "https://www.fuzhongwang.cn", // 生产环境（Nginx代理）
 		tokenKey: "WECHAT_TRADE", // 登录标识
-		testOpenId: "wx315eac1bb655c150", // 小程序测试openId
+		testOpenId: "wxdc5046c85ba40db2", // 小程序测试openId
 		forcedLogin: false, // touristMode游客模式下APP是否强制用户登录 场景：当用户进入登录页面后无法后退。
 		touristMode: true, // APP是否开启游客模式， 游客模式true开启：APP打开后可以进入首页和无权限的页面，游客模式false关闭：APP打开后首先需要登录才能进入， 此时forcedLogin配置项失效。
 	}

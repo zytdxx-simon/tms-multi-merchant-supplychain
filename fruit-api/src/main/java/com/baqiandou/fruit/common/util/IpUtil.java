@@ -27,14 +27,9 @@ public class IpUtil {
                 }
                 if (ipAddress == null || ipAddress.length() == 0 || UNKNOWN.equalsIgnoreCase(ipAddress)) {
                     ipAddress = request.getRemoteAddr();
-                    if (LOCALHOST.equals(ipAddress)) {
-                        InetAddress inet = null;
-                        try {
-                            inet = InetAddress.getLocalHost();
-                        } catch (UnknownHostException e) {
-                            e.printStackTrace();
-                        }
-                        ipAddress = inet.getHostAddress();
+                    // 处理IPv6的localhost地址
+                    if (LOCALHOST.equals(ipAddress) || "0:0:0:0:0:0:0:1".equals(ipAddress) || "::1".equals(ipAddress)) {
+                        ipAddress = LOCALHOST;
                     }
                 }
                 // 对于通过多个代理的情况，第一个IP为客户端真实IP,多个IP按照','分割

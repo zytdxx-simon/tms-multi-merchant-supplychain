@@ -291,22 +291,22 @@ export default {
 											});
 										},
 										fail: function(err) {
-											uni.showToast({
-												title: '取消支付',
-												icon: 'success',
-												duration: 3000,
+											console.log('支付fail:' + JSON.stringify(err));
+											var errMsg = err.errMsg || '';
+											var errCode = err.errCode || '';
+											var title = (errCode === -2 || errMsg.indexOf('cancel') > -1)
+												? '已取消支付'
+												: ('支付失败[' + errCode + ']');
+											uni.showModal({
+												title: '支付提示',
+												content: title + '\n' + errMsg,
+												showCancel: false,
 												success: () => {
-													setTimeout(() => {
-														uni.redirectTo({
-															url:
-																'/public/order-detail/order-detail?id=' +
-																resp.orderNo
-														});
-													}, 3000);
+													uni.redirectTo({
+														url: '/public/order-detail/order-detail?id=' + resp.orderNo
+													});
 												}
 											});
-
-											console.log('fail:' + JSON.stringify(err));
 										}
 									});
 								}

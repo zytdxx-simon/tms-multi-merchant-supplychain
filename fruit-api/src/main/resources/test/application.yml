@@ -106,6 +106,10 @@ wx:
     sub-mch-id:
     # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）
     key-path: "classpath:${spring.profiles.active}/cert/wxpay/apiclient_cert.p12"
+    # APIv3 RSA私钥路径（购物订单上报接口签名用）
+    private-key-path: "classpath:test/cert/wxpay/apiclient_key.pem"
+    # APIv3 商户证书路径（自动提取证书序列号用）
+    private-cert-path: "classpath:test/cert/wxpay/apiclient_cert.pem"
     # 运费支付回调地址
     notify-url: ${domain-host}/wechat/notify
     # 货款支付回调地址
