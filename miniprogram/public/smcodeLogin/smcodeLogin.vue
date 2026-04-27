@@ -248,7 +248,7 @@ export default {
 					const rows = res.rows;
 					if (rows.length == 0) {
 						uni.redirectTo({
-							url: '/public/application/application'
+							url: '/public/storeAuth/storeAuth'
 						});
 					} else {
 						rows.forEach(e => {

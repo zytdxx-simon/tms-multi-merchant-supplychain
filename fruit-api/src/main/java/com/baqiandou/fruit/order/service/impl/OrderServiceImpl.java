@@ -262,17 +262,11 @@ public class OrderServiceImpl implements OrderService {
                 orderGoodsList
         );
 
-        // 判断是否为B2B订单（用户有已审核通过的B2B门店）
-        boolean isB2bOrder = checkUserB2bStore(userDTO);
+        // 统一使用B2B支付
         log.info("========== 【订单支付】 ==========");
         log.info("订单号: {}", orderInfoEntity.getOrderNo());
         log.info("用户编码: {}", userDTO.getUserInfoCode());
-        log.info("是否为B2B订单: {}", isB2bOrder);
-        if (isB2bOrder) {
-            log.info("⭐ 使用B2B门店支付接口");
-        } else {
-            log.info("使用普通支付接口");
-        }
+        log.info("支付类型: ⭐ B2B支付");
 
         unifiedTradeRequest.setOrderNo(orderInfoEntity.getOrderNo())
                 //.setAmount(orderInfoEntity.getNeedFreightAmount())
@@ -281,7 +275,7 @@ public class OrderServiceImpl implements OrderService {
                 .setPlatform(Channel.WECHAT_MINI_PROGRAM.getValue())
                 .setClientIp(payFreightParam.getClientIp())
                 .setThirdAccountId(userDTO.getThirdAccountUid())
-                .setIsB2bOrder(isB2bOrder);
+                .setIsB2bOrder(true);
         
         log.info("【支付请求参数】");
         log.info("订单号: {}", unifiedTradeRequest.getOrderNo());
@@ -313,10 +307,29 @@ public class OrderServiceImpl implements OrderService {
             throw new BizException("支付失败，请联系客服~");
         }
         
-        log.info("✅ 支付成功，准备返回JSAPI参数");
-        payFreightDTO.setOrderNo(orderInfoEntity.getOrderNo())
-                .setStatus(orderInfoEntity.getStatus())
-                .setWxJsapiCustomSignature(payResponse.getWxJsapiCustomSignature());
+        log.info("✅ 支付成功，准备返回支付参数");
+        
+        // B2B支付：返回signData、signature、paySig
+        if (Boolean.TRUE.equals(payResponse.getIsB2bOrder())) {
+            log.info("【B2B支付参数】");
+            log.info("signData: {}", payResponse.getSignData());
+            log.info("signature: {}", payResponse.getSignature());
+            log.info("paySig: {}", payResponse.getPaySig());
+            
+            payFreightDTO.setOrderNo(orderInfoEntity.getOrderNo())
+                    .setStatus(orderInfoEntity.getStatus())
+                    .setSignData(payResponse.getSignData())
+                    .setSignature(payResponse.getSignature())
+                    .setPaySig(payResponse.getPaySig())
+                    .setIsB2bOrder(true);
+        } else {
+            // 传统JSAPI支付（兼容旧逻辑）
+            payFreightDTO.setOrderNo(orderInfoEntity.getOrderNo())
+                    .setStatus(orderInfoEntity.getStatus())
+                    .setWxJsapiCustomSignature(payResponse.getWxJsapiCustomSignature())
+                    .setIsB2bOrder(false);
+        }
+        
         log.info("========== 【订单支付完成】 ==========");
         return payFreightDTO;
     }

@@ -134,7 +134,8 @@ font-size: 32rpx;font-weight:500;text-align: center;color: #333;margin-bottom: 4
 </template>
 
 <script>
-import _ from 'loadsh';
+// 删除lodash，使用原生方法替代，减小包体积（原lodash约500KB）
+// import _ from 'loadsh';
 import pickerAddress from '../liudx-pickerAddress/index.vue';
 import izUploaderImg from '../iz-aloss-uploader-img/iz-aloss-uploader-img.vue';
 // import amap from '../../static/libs/amap-wx.130.js';
@@ -180,7 +181,7 @@ export default {
 	watch: {
 		form: {
 			handler(newName, oldName) {
-				let obj = this.$_.cloneDeep(this.form);
+				let obj = JSON.parse(JSON.stringify(this.form));
 				delete obj.remark;
 				let arr = Object.values(obj).filter(item => {
 					return item == '';
@@ -206,7 +207,7 @@ export default {
 			this.form.contactPhone = this.userInfo.phone;
 		}
 		if (getApp().globalData.formData) {
-			this.form = _.cloneDeep(getApp().globalData.formData) || {
+			this.form = JSON.parse(JSON.stringify(getApp().globalData.formData)) || {
 				storeName: '',
 				province: '',
 				city: '',

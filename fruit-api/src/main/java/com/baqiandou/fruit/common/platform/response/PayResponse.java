@@ -55,4 +55,19 @@ public class PayResponse {
      */
     private Boolean isB2bOrder;
 
+    /**
+     * B2B支付signData（JSON字符串）
+     */
+    private String signData;
+
+    /**
+     * B2B支付用户态签名signature
+     */
+    private String signature;
+
+    /**
+     * B2B支付签名paySig
+     */
+    private String paySig;
+
 }

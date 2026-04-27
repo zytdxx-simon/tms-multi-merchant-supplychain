@@ -63,7 +63,8 @@
 </template>
 
 <script>
-import _ from 'loadsh';
+// 删除lodash，使用原生方法替代，减小包体积（原lodash约500KB）
+// import _ from 'loadsh';
 const chooseLocation = requirePlugin('chooseLocation');
 export default {
 	computed: {

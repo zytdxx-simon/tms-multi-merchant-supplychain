@@ -2,7 +2,9 @@ package com.baqiandou.fruit.common.platform.weixin.impl;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.baqiandou.fruit.common.enumm.Channel;
+import com.baqiandou.fruit.common.enumm.redis.RedisKey;
 import com.baqiandou.fruit.common.platform.Pay;
 import com.baqiandou.fruit.common.platform.constant.PayConstant;
 import com.baqiandou.fruit.common.platform.request.RefundRequest;
@@ -25,10 +27,15 @@ import com.github.binarywang.wxpay.util.SignUtils;
 import me.chanjar.weixin.common.util.RandomUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Resource;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -59,6 +66,9 @@ public class WeixinPay implements Pay {
      */
     @Value("${wx.pay.b2b-app-key}")
     private String b2bAppKey;
+    
+    @Value("${wx.pay.sandbox-b2b-app-key}")
+    private String sandboxB2bAppKey;
 
     /**
      * 运费支付回调地址
@@ -78,6 +88,9 @@ public class WeixinPay implements Pay {
     @Autowired
     private LogUtil logUtil;
 
+    @Autowired
+    private RedisTemplate<String, String> redisTemplate;
+
 
     @Override
     public PayResponse unifiedTrade(UnifiedTradeRequest unifiedTradeRequest) {
@@ -90,227 +103,166 @@ public class WeixinPay implements Pay {
         log.info("客户端IP: {}", unifiedTradeRequest.getClientIp());
         log.info("第三方账号ID: {}", unifiedTradeRequest.getThirdAccountId());
         log.info("支付平台: {}", unifiedTradeRequest.getPlatform());
+        log.info("支付类型: ⭐ B2B支付（无需统一下单）");
         
-        // ⭐ 判断支付类型
-        boolean isB2bOrder = unifiedTradeRequest.getIsB2bOrder() != null && unifiedTradeRequest.getIsB2bOrder();
-        log.info("【支付类型】: {}", isB2bOrder ? "⭐ B2B门店支付" : "普通支付");
-        WxPayUnifiedOrderRequest request = new WxPayUnifiedOrderRequest();
-        request.setBody(unifiedTradeRequest.getBody())
-            .setOutTradeNo(unifiedTradeRequest.getOrderNo())
-            .setTotalFee(Convert.toInt(unifiedTradeRequest.getAmount().multiply(Convert.toBigDecimal(100))))
-            .setSpbillCreateIp(unifiedTradeRequest.getClientIp())
-            .setSignType(WxPayConstants.SignType.MD5);  // 强制指定签名类型为MD5
-        if(StrUtil.isNotEmpty(unifiedTradeRequest.getTradeType())) {
-            request.setTradeType(unifiedTradeRequest.getTradeType());
-        } else {
-            request.setTradeType(WxPayConstants.TradeType.JSAPI);
-        }
-        if (request.getTradeType().equals(WxPayConstants.TradeType.NATIVE)) {
-            request.setProductId(unifiedTradeRequest.getBody());
-        } else if (request.getTradeType().equals(WxPayConstants.TradeType.JSAPI)) {
-            request.setOpenid(unifiedTradeRequest.getThirdAccountId());
-        }
-        if (StrUtil.isEmpty(unifiedTradeRequest.getNotifyUrl())) {
-            request.setNotifyUrl(notifyUrl);
-        } else {
-            request.setNotifyUrl(unifiedTradeRequest.getNotifyUrl());
-        }
-
-        if (!SPRING_ACTIVE_PROD.equals(springActive)) {
-            request.setTotalFee(1);
-            log.info("【测试环境】金额调整为1分");
-        }
-        
-        log.info("【请求参数详情】");
-        log.info("body(商品描述): {}", request.getBody());
-        log.info("outTradeNo(商户订单号): {}", request.getOutTradeNo());
-        log.info("totalFee(订单金额/分): {}", request.getTotalFee());
-        log.info("spbillCreateIp(终端IP): {}", request.getSpbillCreateIp());
-        log.info("tradeType(交易类型): {}", request.getTradeType());
-        log.info("openid(用户openid): {}", request.getOpenid());
-        log.info("notifyUrl(回调地址): {}", request.getNotifyUrl());
-        log.info("signType(签名类型): {}", request.getSignType());
         PayResponse payResponse = new PayResponse();
-        WxPayUnifiedOrderResult wxPayUnifiedOrderResult;
+        
+        // B2B支付：直接生成signData和签名，无需调用微信统一下单接口
         try {
-            if (Channel.WECHAT_PUBLIC_ACCOUNT.getValue().equals(unifiedTradeRequest.getPlatform())) {
-                wxPayService.getConfig().setAppId(mpAppId);
-                log.info("使用公众号AppId: {}", mpAppId);
+            // 构建 signData JSON（使用LinkedHashMap保证字段顺序）
+            // 参考微信官方文档和社区成功案例，添加建议字段
+            Map<String, Object> signDataMap = new java.util.LinkedHashMap<>();
+            signDataMap.put("mchid", wxPayService.getConfig().getMchId());
+            signDataMap.put("out_trade_no", unifiedTradeRequest.getOrderNo());
+            signDataMap.put("description", unifiedTradeRequest.getBody());
+            
+            // 金额信息（单位：分）
+            Map<String, Object> amountMap = new java.util.LinkedHashMap<>();
+            int orderAmount = unifiedTradeRequest.getAmount().multiply(new BigDecimal("100")).intValue();
+            if (!SPRING_ACTIVE_PROD.equals(springActive)) {
+                orderAmount = 1;
+                log.info("【测试环境】金额调整为1分");
             }
+            amountMap.put("order_amount", orderAmount);
+            amountMap.put("currency", "CNY");
+            signDataMap.put("amount", amountMap);
             
-            // 打印签名前的完整信息，用于调试
-            log.info("【签名前配置信息】");
-            log.info("appId: {}", wxPayService.getConfig().getAppId());
-            log.info("mchId: {}", wxPayService.getConfig().getMchId());
-            log.info("mchKey: {}", wxPayService.getConfig().getMchKey() != null ? "****" : "null");
-            System.out.println("\n========== 【微信支付签名调试信息】 ==========");
-            System.out.println("【签名前参数】");
-            System.out.println("appId: " + wxPayService.getConfig().getAppId());
-            System.out.println("mchId: " + wxPayService.getConfig().getMchId());
-            System.out.println("mchKey: " + wxPayService.getConfig().getMchKey());
-            System.out.println("body: " + request.getBody());
-            System.out.println("outTradeNo: " + request.getOutTradeNo());
-            System.out.println("totalFee: " + request.getTotalFee());
-            System.out.println("spbillCreateIp: " + request.getSpbillCreateIp());
-            System.out.println("tradeType: " + request.getTradeType());
-            System.out.println("signType: " + request.getSignType());
-            System.out.println("openid: " + request.getOpenid());
-            System.out.println("notifyUrl: " + request.getNotifyUrl());
+            // 附加数据（建议添加，支付完成后会原样返回）
+            signDataMap.put("attach", "B2B_ORDER");
             
-            request.checkAndSign(wxPayService.getConfig());
+            // 商品信息（强烈建议添加，提升支付体验）
+            // 注意：这里使用简化的商品信息，实际应该从订单中获取商品列表
+            Map<String, Object> productInfoMap = new java.util.LinkedHashMap<>();
+            java.util.List<Map<String, Object>> productList = new java.util.ArrayList<>();
+            Map<String, Object> product = new java.util.LinkedHashMap<>();
+            product.put("spu_id", unifiedTradeRequest.getOrderNo()); // 使用订单号作为SPU ID
+            product.put("sku_id", "SKU_" + unifiedTradeRequest.getOrderNo()); // 使用订单号生成SKU ID
+            product.put("title", unifiedTradeRequest.getBody()); // 商品标题
+            product.put("path", "public/order-detail/order-detail?id=" + unifiedTradeRequest.getOrderNo()); // 商品详情页路径
+            product.put("head_img", "https://www.fuzhongwang.cn/imgs/logo.png"); // 商品主图（使用logo）
+            product.put("category", "食品饮料"); // 商品类目
+            product.put("org_price", orderAmount); // 原价（分）
+            product.put("sale_price", orderAmount); // 售价（分）
+            product.put("quantity", 1); // 数量
+            productList.add(product);
+            productInfoMap.put("product_list", productList);
+            signDataMap.put("product_info", productInfoMap);
             
-            // 打印签名后的信息
-            log.info("【签名后信息】");
-            log.info("sign(签名): {}", request.getSign());
-            log.info("nonceStr(随机字符串): {}", request.getNonceStr());
-            System.out.println("\n【签名后参数】");
-            System.out.println("sign: " + request.getSign());
-            System.out.println("nonceStr: " + request.getNonceStr());
+            // 配送方式（1-同城配送 2-快递配送 3-门店自提 4-无需配送）
+            signDataMap.put("delivery_type", 4); // B2B订单通常为无需配送
             
-            // 使用SDK的方式重新计算签名，验证是否一致
-            java.util.Map<String, String> signParams = new java.util.HashMap<>();
-            signParams.put("appid", wxPayService.getConfig().getAppId());
-            signParams.put("body", request.getBody());
-            signParams.put("mch_id", wxPayService.getConfig().getMchId());
-            signParams.put("nonce_str", request.getNonceStr());
-            signParams.put("notify_url", request.getNotifyUrl());
-            signParams.put("openid", request.getOpenid());
-            signParams.put("out_trade_no", request.getOutTradeNo());
-            signParams.put("sign_type", request.getSignType());
-            signParams.put("spbill_create_ip", request.getSpbillCreateIp());
-            signParams.put("total_fee", String.valueOf(request.getTotalFee()));
-            signParams.put("trade_type", request.getTradeType());
+            // 环境标识：根据环境选择AppKey（env=0 现网，env=1 沙箱）
+            // TODO: 测试阶段使用沙箱环境（env=1），正式上线后改为env=0
+            int env = 1; // 1=沙箱, 0=现网
+            signDataMap.put("env", env);
             
-            String calculatedSign = SignUtils.createSign(signParams, WxPayConstants.SignType.MD5,
-                    wxPayService.getConfig().getMchKey(), new String[0]);
+            // 转换为JSON字符串
+            String signDataJson = JSON.toJSONString(signDataMap);
             
-            log.info("【SDK签名验证】");
-            log.info("SDK计算的签名: {}", calculatedSign);
-            log.info("request中的签名: {}", request.getSign());
-            if (calculatedSign.equals(request.getSign())) {
-                log.info("✅ 两次签名一致");
-            } else {
-                log.error("❌ 两次签名不一致！");
-            }
+            log.info("【B2B signData生成】");
+            log.info("signData: {}", signDataJson);
             
-            // 打印完整的签名字符串（用于验证）
-            log.info("【完整签名字符串】");
-            String signString = "appid=" + wxPayService.getConfig().getAppId() 
-                + "&body=" + request.getBody()
-                + "&mch_id=" + wxPayService.getConfig().getMchId()
-                + "&nonce_str=" + request.getNonceStr()
-                + "&notify_url=" + request.getNotifyUrl()
-                + "&openid=" + request.getOpenid()
-                + "&out_trade_no=" + request.getOutTradeNo()
-                + "&sign_type=" + request.getSignType()
-                + "&spbill_create_ip=" + request.getSpbillCreateIp()
-                + "&total_fee=" + request.getTotalFee()
-                + "&trade_type=" + request.getTradeType()
-                + "&key=" + wxPayService.getConfig().getMchKey();
-            log.info("签名字符串: {}", signString);
+            // 计算用户态签名 signature = HMAC-SHA256(sessionKey, signData)
+            String sessionKey = getSessionKey(unifiedTradeRequest.getThirdAccountId());
+            String signature = hmacSha256(signDataJson, sessionKey);
             
-            // ⭐ 调用微信统一下单接口
-            log.info("【调用微信统一下单接口】");
-            long startTime = System.currentTimeMillis();
-            wxPayUnifiedOrderResult = wxPayService.unifiedOrder(request);
-            long endTime = System.currentTimeMillis();
-            log.info("微信接口响应时间: {} ms", endTime - startTime);
+            log.info("【B2B signature生成】");
+            log.info("signData: {}", signDataJson);
+            log.info("sessionKey: {}", sessionKey);
+            log.info("sessionKey来源: Redis (wxma_session_key:{})", unifiedTradeRequest.getThirdAccountId());
+            log.info("signature: {}", signature);
             
-            payResponse.setCode(wxPayUnifiedOrderResult.getReturnCode())
-                    .setMsg(wxPayUnifiedOrderResult.getReturnMsg());
+            // 计算支付签名 paySig = HMAC-SHA256(appKey, uri + "&" + signData)
+            // 注意：根据微信官方文档，B2B支付的uri应该是完整的API路径
+            String uri = "/retail/B2b/requestCommonPayment";
+            String paySigMessage = uri + "&" + signDataJson;
             
-            log.info("【微信返回结果】");
-            log.info("return_code: {}", wxPayUnifiedOrderResult.getReturnCode());
-            log.info("return_msg: {}", wxPayUnifiedOrderResult.getReturnMsg());
-            if (wxPayUnifiedOrderResult.getReturnCode().equals(PayConstant.SUCCESS_CODE_VALUE)) {
-                if (wxPayUnifiedOrderResult.getResultCode().equals(PayConstant.SUCCESS_CODE_VALUE)) {
-                    payResponse.setCode(PayConstant.SUCCESS_NUM_VALUE)
-                            .setSubMsg(wxPayUnifiedOrderResult.getReturnMsg())
-                            .setSubCode(wxPayUnifiedOrderResult.getResultCode());
-                    log.info("✅ 统一下单成功");
-                } else {
-                    payResponse.setSubCode(wxPayUnifiedOrderResult.getErrCode())
-                            .setSubMsg(wxPayUnifiedOrderResult.getErrCodeDes());
-                    log.error("❌ 统一下单失败 - 业务错误");
-                    log.error("err_code: {}", wxPayUnifiedOrderResult.getErrCode());
-                    log.error("err_code_des: {}", wxPayUnifiedOrderResult.getErrCodeDes());
-                    logUtil.sendCustomLog("WeixinPay.unifiedTrade", unifiedTradeRequest, payResponse, null);
-                    log.info("========== 【微信支付统一下单结束 - 失败】 ==========");
-                    return payResponse;
-                }
-            }
-        } catch (WxPayException e) {
-            payResponse.setCode(e.getReturnCode())
-                    .setMsg(e.getReturnMsg())
-                    .setSubCode(e.getErrCode())
-                    .setSubMsg(e.getErrCodeDes());
-            log.error("❌ 统一下单失败 - 微信异常");
-            log.error("异常类型: WxPayException");
-            log.error("return_code: {}", e.getReturnCode());
-            log.error("return_msg: {}", e.getReturnMsg());
-            log.error("err_code: {}", e.getErrCode());
-            log.error("err_code_des: {}", e.getErrCodeDes());
-            log.error("异常堆栈: ", e);
-            logUtil.sendCustomLog("WeixinPay.unifiedTrade.WxPayException", unifiedTradeRequest, payResponse, e);
-            log.info("========== 【微信支付统一下单结束 - 异常】 ==========");
-            return payResponse;
+            // 根据env选择AppKey（env=0 现网AppKey, env=1 沙箱AppKey）
+            String appKeyToUse = (env == 1) ? sandboxB2bAppKey : b2bAppKey;
+            String paySig = hmacSha256(paySigMessage, appKeyToUse);
+            
+            log.info("【B2B paySig生成】");
+            log.info("环境: {}", env == 1 ? "沙箱环境" : "现网环境");
+            log.info("使用的AppKey: {}", appKeyToUse.substring(0, 8) + "...");
+            log.info("uri: {}", uri);
+            log.info("paySigMessage: {}", paySigMessage);
+            log.info("b2bAppKey: {}", b2bAppKey);
+            log.info("paySig: {}", paySig);
+            
+            // 设置到响应中
+            payResponse.setCode(PayConstant.SUCCESS_NUM_VALUE)
+                    .setMsg("B2B支付参数生成成功")
+                    .setSubCode(PayConstant.SUCCESS_CODE_VALUE)
+                    .setSubMsg("success");
+            payResponse.setSignData(signDataJson);
+            payResponse.setSignature(signature);
+            payResponse.setPaySig(paySig);
+            payResponse.setIsB2bOrder(true);
+            
+            log.info("✅ B2B支付参数生成成功");
+            log.info("========== 【微信支付统一下单结束 - B2B成功】 ==========");
+            
         } catch (Exception e) {
             payResponse.setCode(PayConstant.FAIL_NUM_VALUE)
-                    .setMsg(e.getMessage());
-            log.error("❌ 统一下单失败 - 系统异常");
+                    .setMsg("B2B支付参数生成失败: " + e.getMessage());
+            log.error("❌ B2B支付参数生成失败");
             log.error("异常类型: {}", e.getClass().getName());
             log.error("异常信息: {}", e.getMessage());
             log.error("异常堆栈: ", e);
-            logUtil.sendCustomLog("WeixinPay.unifiedTrade.Exception", unifiedTradeRequest, payResponse, e);
-            log.info("========== 【微信支付统一下单结束 - 异常】 ==========");
-            return payResponse;
-        }
-
-        //jsapi参数
-        if (payResponse.getSubCode().equals(SUCCESS_VALUE)) {
-            Long timestamp = System.currentTimeMillis() / 1000;
-            String randomStr = RandomUtils.getRandomStr();
-            WxJsapiCustomSignature wxJsapiCustomSignature = new WxJsapiCustomSignature();
-            wxJsapiCustomSignature.setTimestamp(timestamp);
-            wxJsapiCustomSignature.setNonceStr(randomStr);
-            wxJsapiCustomSignature.setSignType(WxPayConstants.SignType.MD5);
-            wxJsapiCustomSignature.setPkg("prepay_id=" + wxPayUnifiedOrderResult.getPrepayId());
-            Map<String, String> signMap = new HashMap<>(3);
-            signMap.put("appId", appId);
-            signMap.put("timeStamp", String.valueOf(timestamp));
-            signMap.put("nonceStr", randomStr);
-            signMap.put("package", wxJsapiCustomSignature.getPkg());
-            signMap.put("signType", WxPayConstants.SignType.MD5);
-            
-            // 判断是否为B2B订单，使用不同的AppKey签名
-            String signKey = isB2bOrder ? b2bAppKey : wxPayService.getConfig().getMchKey();
-            
-            log.info("【JSAPI支付参数生成】");
-            log.info("是否为B2B订单: {}", isB2bOrder);
-            log.info("签名Key类型: {}", isB2bOrder ? "B2B-AppKey" : "MchKey");
-            log.info("appId: {}", appId);
-            log.info("timeStamp: {}", timestamp);
-            log.info("nonceStr: {}", randomStr);
-            log.info("package: {}", wxJsapiCustomSignature.getPkg());
-            log.info("signType: {}", WxPayConstants.SignType.MD5);
-            
-            wxJsapiCustomSignature.setPaySign(SignUtils.createSign(signMap, WxPayConstants.SignType.MD5,
-                    signKey, new String[0]));
-            payResponse.setWxJsapiCustomSignature(wxJsapiCustomSignature);
-            payResponse.setCodeUrl(wxPayUnifiedOrderResult.getCodeURL());
-            
-            // 设置B2B订单标识
-            payResponse.setIsB2bOrder(isB2bOrder);
-            
-            log.info("【JSAPI支付参数】");
-            log.info("paySign: {}", wxJsapiCustomSignature.getPaySign());
-            log.info("prepayId: {}", wxPayUnifiedOrderResult.getPrepayId());
-            log.info("⭐ 支付类型: {}", isB2bOrder ? "B2B门店支付" : "普通支付");
-            
-            log.info("========== 【微信支付统一下单成功】 ==========");
+            logUtil.sendCustomLog("WeixinPay.unifiedTrade.B2B", unifiedTradeRequest, payResponse, e);
+            log.info("========== 【微信支付统一下单结束 - B2B失败】 ==========");
         }
 
         return payResponse;
+    }
+
+    /**
+     * HMAC-SHA256签名算法
+     * @param message 待签名的消息
+     * @param key 密钥
+     * @return 签名结果（十六进制字符串）
+     */
+    private String hmacSha256(String message, String key) {
+        try {
+            Mac sha256Hmac = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+            sha256Hmac.init(secretKey);
+            byte[] hashBytes = sha256Hmac.doFinal(message.getBytes(StandardCharsets.UTF_8));
+            
+            // 转换为十六进制字符串
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hashBytes) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) {
+                    hexString.append('0');
+                }
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (Exception e) {
+            log.error("HMAC-SHA256签名失败", e);
+            throw new RuntimeException("HMAC-SHA256签名失败", e);
+        }
+    }
+
+    /**
+     * 从Redis中获取用户的session_key
+     * @param openId 用户的openId
+     * @return session_key
+     */
+    private String getSessionKey(String openId) {
+        String redisKey = RedisKey.SESSION_KEY_PREFIX.getValue() + openId;
+        log.info("从Redis获取session_key: {}", redisKey);
+        
+        String sessionKey = redisTemplate.opsForValue().get(redisKey);
+        
+        if (sessionKey == null || sessionKey.isEmpty()) {
+            log.error("session_key不存在或已过期，openId: {}", openId);
+            throw new RuntimeException("登录会话已过期，请重新登录");
+        }
+        
+        log.info("session_key获取成功");
+        return sessionKey;
     }
 
     @Override

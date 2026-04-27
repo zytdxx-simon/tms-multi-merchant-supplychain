@@ -172,7 +172,7 @@ export default {
 	},
 	computed: {
 		isLogin() {
-			return !this.$_.isEmpty(uni.getStorageSync('token'));
+			return !!uni.getStorageSync('token');
 		},
 		storeInfo() {
 			return uni.getStorageSync('storeInfo');

@@ -221,7 +221,7 @@
 		},
 		computed: {
 			isLogin() {
-				return !this.$_.isEmpty(uni.getStorageSync('token'));
+				return !!uni.getStorageSync('token');
 			}
 		},
 		//onLoad 生命周期函数前，加async/await,用此方法同步执行顺序
@@ -321,7 +321,7 @@
 						uni.setStorageSync('userInfo', res);
 						if (res.rolePermission != 3) {
 							uni.redirectTo({
-								url: '/public/application/application'
+								url: '/public/storeAuth/storeAuth'
 							});
 						}
 					}

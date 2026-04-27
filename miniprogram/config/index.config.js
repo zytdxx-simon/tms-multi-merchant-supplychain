@@ -3,7 +3,7 @@ const CONFIG = {
 	development: {
 		loginTitleTxt: "福中旺", // 登录页标题
 		copyrightTxt: "福中旺v1.0", // 版本信息
-		assetsPath: "https://www.fuzhongwang.cn/imgs", // 静态资源路径
+		assetsPath: "https://fuzhongwang.cn/imgs", // 静态资源路径
 		baseUrl: "http://www.fuzhongwang.cn", // 线上服务器（Nginx代理）
 		//baseUrl: "http://localhost:18000", // 本地开发环境
 		tokenKey: "WECHAT_TRADE", // 登录标识
@@ -16,7 +16,7 @@ const CONFIG = {
 	production: {
 		loginTitleTxt: "福中旺", // 登录页标题
 		copyrightTxt: "福中旺v1.0", // 版本信息
-		assetsPath: "https://www.fuzhongwang.cn/imgs", // 静态资源路径
+		assetsPath: "https://fuzhongwang.cn/imgs", // 静态资源路径
 		baseUrl: "https://www.fuzhongwang.cn", // 生产环境（Nginx代理）
 		tokenKey: "WECHAT_TRADE", // 登录标识
 		testOpenId: "wxdc5046c85ba40db2", // 小程序测试openId

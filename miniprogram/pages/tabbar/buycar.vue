@@ -583,7 +583,7 @@ export default {
 	},
 	computed: {
 		isLogin() {
-			return !this.$_.isEmpty(uni.getStorageSync('token'));
+			return !!uni.getStorageSync('token');
 		},
 		isAllSelect() {
 			if (!this.dataList.effective || this.dataList.effective.length == 0) {
@@ -810,7 +810,7 @@ export default {
 					uni.setStorageSync('userInfo', res);
 					if (res.rolePermission != 3) {
 						uni.redirectTo({
-							url: '/public/application/application'
+							url: '/public/storeAuth/storeAuth'
 						});
 					}
 				}
