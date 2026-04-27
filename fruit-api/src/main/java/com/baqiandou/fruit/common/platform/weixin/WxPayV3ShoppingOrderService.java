@@ -30,15 +30,16 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * 微信支付 APIv3 购物订单上报服务（满足2025年订单管理强制接入要求）
- * 不影响现有 v2 统一下单流程，异步调用，失败不影响支付
+ * 微信支付 APIv3 订单发货信息上报服务（满足2025年订单管理强制接入要求）
+ * 使用微信官方发货信息管理服务：/wxa/sec/order/upload_shipping_info
+ * 不影响现有支付流程，异步调用，失败不影响支付
+ * 
+ * 注意：之前使用的 /v3/merchantservice/shoppingorders 是服务商接口，直连商户应使用发货信息管理服务
  */
 @Slf4j
 @Service
 public class WxPayV3ShoppingOrderService {
 
-    private static final String WXPAY_V3_HOST = "https://api.mch.weixin.qq.com";
-    private static final String SHOPPING_ORDER_PATH = "/v3/merchantservice/shoppingorders";
     private static final String MINI_PROGRAM_ORDER_PATH = "public/order-detail/order-detail?id=";
 
     @Autowired
@@ -106,7 +107,8 @@ public class WxPayV3ShoppingOrderService {
     }
 
     /**
-     * 异步上报购物订单信息（在 payFreight 发起支付时调用）
+     * 异步上报订单发货信息（在 payFreight 发起支付时调用）
+     * 注意：此方法已改为使用发货信息管理服务，而非原来的购物订单上报接口
      *
      * @param orderNo    订单号
      * @param openId     用户 openId
@@ -115,122 +117,36 @@ public class WxPayV3ShoppingOrderService {
     @Async
     public void uploadShoppingOrder(String orderNo, String openId, List<OrderGoodsEntity> goodsList) {
         if (!initialized) {
-            log.warn("[WxPayV3] 服务未初始化，跳过购物订单上报，orderNo={}", orderNo);
+            log.warn("[WxPayV3] 服务未初始化，跳过订单上报，orderNo={}", orderNo);
             return;
         }
         try {
-            String body = buildRequestBody(orderNo, openId, goodsList);
-            log.info("[WxPayV3] ===== 开始上报购物订单 =====");
-            log.info("[WxPayV3] orderNo={}, openId={}", orderNo, openId);
-            log.info("[WxPayV3] 请求路径: POST {}{}", WXPAY_V3_HOST, SHOPPING_ORDER_PATH);
-            log.info("[WxPayV3] 请求体: {}", body);
-            String response = doPost(SHOPPING_ORDER_PATH, body);
-            if (response == null || response.trim().isEmpty()) {
-                log.info("[WxPayV3] ✅ 购物订单上报成功（HTTP 204，无响应体），orderNo={}", orderNo);
-            } else if (response.contains("\"code\"")) {
-                log.warn("[WxPayV3] ❌ 购物订单上报返回错误，orderNo={}，response={}", orderNo, response);
-            } else {
-                log.info("[WxPayV3] ✅ 购物订单上报成功，orderNo={}，response={}", orderNo, response);
+            // 构建商品描述
+            String itemDesc = "福中旺订单";
+            if (goodsList != null && !goodsList.isEmpty()) {
+                StringBuilder desc = new StringBuilder();
+                for (int i = 0; i < Math.min(goodsList.size(), 3); i++) {
+                    if (i > 0) desc.append("、");
+                    desc.append(goodsList.get(i).getGoodsName());
+                }
+                if (desc.length() > 120) {
+                    desc = new StringBuilder(desc.substring(0, 120));
+                }
+                itemDesc = desc.toString();
             }
-            log.info("[WxPayV3] ===== 购物订单上报结束 =====");
+            
+            // 调用发货信息上报接口（使用商户订单号）
+            log.info("[WxPayV3] ===== 开始上报订单发货信息 =====");
+            log.info("[WxPayV3] orderNo={}, openId={}, itemDesc={}", orderNo, openId, itemDesc);
+            uploadShippingInfoByOutTradeNo(orderNo, openId, itemDesc);
+            log.info("[WxPayV3] ===== 订单发货信息上报结束 =====");
         } catch (Exception e) {
             // 异步调用，失败不影响支付流程
-            log.error("[WxPayV3] ❌ 购物订单上报异常，orderNo={}，error={}", orderNo, e.getMessage(), e);
+            log.error("[WxPayV3] ❌ 订单发货信息上报异常，orderNo={}，error={}", orderNo, e.getMessage(), e);
         }
     }
 
     // ==================== 私有方法 ====================
-
-    private String buildRequestBody(String orderNo, String openId, List<OrderGoodsEntity> goodsList) {
-        String createTime = LocalDateTime.now()
-                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")) + "+08:00";
-
-        StringBuilder goodsJson = new StringBuilder("[");
-        if (goodsList != null && !goodsList.isEmpty()) {
-            boolean first = true;
-            for (OrderGoodsEntity g : goodsList) {
-                if (!first) goodsJson.append(",");
-                first = false;
-                int realPrice = g.getSalePrice() != null
-                        ? g.getSalePrice().multiply(BigDecimal.valueOf(100)).intValue()
-                        : 0;
-                int realCount = g.getGoodsNum() != null ? g.getGoodsNum() : 1;
-                String goodsName = escape(g.getGoodsName() != null ? g.getGoodsName() : "商品");
-                String goodsId = escape(g.getGoodsInfoCode() != null ? g.getGoodsInfoCode() : "0");
-                goodsJson.append("{")
-                        .append("\"merchant_goods_id\":\"").append(goodsId).append("\",")
-                        .append("\"name\":\"").append(goodsName).append("\",")
-                        .append("\"real_price\":").append(realPrice).append(",")
-                        .append("\"real_count\":").append(realCount)
-                        .append("}");
-            }
-        } else {
-            goodsJson.append("{\"merchant_goods_id\":\"0\",\"name\":\"商品\",\"real_price\":0,\"real_count\":1}");
-        }
-        goodsJson.append("]");
-
-        String path = MINI_PROGRAM_ORDER_PATH + orderNo;
-
-        return "{" +
-                "\"appid\":\"" + appId + "\"," +
-                "\"payer\":{\"openid\":\"" + escape(openId) + "\"}," +
-                "\"out_trade_no\":\"" + escape(orderNo) + "\"," +
-                "\"merchant_order_no\":\"" + escape(orderNo) + "\"," +
-                "\"description\":\"福中旺订单\"," +
-                "\"create_time\":\"" + createTime + "\"," +
-                "\"paid\":false," +
-                "\"goods\":" + goodsJson + "," +
-                "\"path\":\"" + escape(path) + "\"" +
-                "}";
-    }
-
-    private String doPost(String urlPath, String body) throws Exception {
-        String timestamp = String.valueOf(System.currentTimeMillis() / 1000);
-        String nonceStr = UUID.randomUUID().toString().replace("-", "").substring(0, 32);
-        String signature = sign("POST", urlPath, timestamp, nonceStr, body);
-
-        String authorization = "WECHATPAY2-SHA256-RSA2048 " +
-                "mchid=\"" + mchId + "\"," +
-                "nonce_str=\"" + nonceStr + "\"," +
-                "timestamp=\"" + timestamp + "\"," +
-                "serial_no=\"" + serialNo + "\"," +
-                "signature=\"" + signature + "\"";
-
-        URL url = new URL(WXPAY_V3_HOST + urlPath);
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setRequestMethod("POST");
-        conn.setConnectTimeout(10000);
-        conn.setReadTimeout(10000);
-        conn.setDoOutput(true);
-        conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-        conn.setRequestProperty("Accept", "application/json");
-        conn.setRequestProperty("Authorization", authorization);
-        conn.setRequestProperty("User-Agent", "FruitApi/1.0 Java");
-
-        byte[] bodyBytes = body.getBytes(StandardCharsets.UTF_8);
-        conn.setRequestProperty("Content-Length", String.valueOf(bodyBytes.length));
-        conn.getOutputStream().write(bodyBytes);
-
-        int code = conn.getResponseCode();
-        log.info("[WxPayV3] HTTP响应状态码: {}", code);
-        InputStream is = (code >= 200 && code < 300) ? conn.getInputStream() : conn.getErrorStream();
-        String response = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))
-                .lines().collect(Collectors.joining("\n"));
-        conn.disconnect();
-
-        if (code != 200 && code != 204) {
-            log.warn("[WxPayV3] HTTP {} 微信返回错误: {}", code, response);
-        }
-        return response;
-    }
-
-    private String sign(String method, String urlPath, String timestamp, String nonceStr, String body) throws Exception {
-        String message = method + "\n" + urlPath + "\n" + timestamp + "\n" + nonceStr + "\n" + body + "\n";
-        Signature sig = Signature.getInstance("SHA256withRSA");
-        sig.initSign(privateKey);
-        sig.update(message.getBytes(StandardCharsets.UTF_8));
-        return Base64.getEncoder().encodeToString(sig.sign());
-    }
 
     private String readPemContent(InputStream is, String label) throws Exception {
         String content = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))
