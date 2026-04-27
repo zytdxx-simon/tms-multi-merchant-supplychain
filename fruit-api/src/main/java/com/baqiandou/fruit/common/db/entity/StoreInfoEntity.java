@@ -155,6 +155,26 @@ public class StoreInfoEntity extends Model<StoreInfoEntity> {
      */
     private String merchantInfoCode;
 
+    /**
+     * 门店类型（B2B门店助手授权返回）
+     */
+    private String storeType;
+
+    /**
+     * 企业名称（B2B门店助手授权返回）
+     */
+    private String businessName;
+
+    /**
+     * 营业执照注册号（B2B门店助手授权返回）
+     */
+    private String businessId;
+
+    /**
+     * B2B门店助手 openid（用于消息触达）
+     */
+    private String b2bOpenid;
+
 
     /**
      * 获取主键值

@@ -236,13 +236,36 @@ public class UserServiceImpl implements UserService {
     @Transactional(rollbackFor = Exception.class)
     UserDTO saveOrUpdateUser(LoginParam loginParam) {
         String salt = JwtUtils.generateSalt();
+        
+        // 先根据手机号查询用户
         UserInfoEntity userInfoEntity = userInfoDao.lambdaQuery()
                 .eq(UserInfoEntity::getPhone, loginParam.getPhone())
                 .eq(UserInfoEntity::getType, loginParam.getUserType())
                 .one();
+        
+        // 根据openid查询第三方账号
         UserThirdAccountInfoEntity userThirdAccountInfoEntity = userThirdAccountInfoDao.lambdaQuery()
                 .eq(UserThirdAccountInfoEntity::getThirdAccountUid, loginParam.getOpenId())
                 .one();
+        
+        // 重要逻辑：如果手机号不存在，但openid已绑定其他用户，则使用已绑定的用户（支持手机号变更）
+        if (ObjectUtil.isNull(userInfoEntity) && ObjectUtil.isNotNull(userThirdAccountInfoEntity) 
+                && StrUtil.isNotEmpty(userThirdAccountInfoEntity.getUserInfoCode())) {
+            log.info("手机号未注册，但openid已绑定用户，使用已绑定用户: {}", userThirdAccountInfoEntity.getUserInfoCode());
+            userInfoEntity = userInfoDao.lambdaQuery()
+                    .eq(UserInfoEntity::getUserInfoCode, userThirdAccountInfoEntity.getUserInfoCode())
+                    .eq(UserInfoEntity::getType, loginParam.getUserType())
+                    .one();
+            
+            if (ObjectUtil.isNotNull(userInfoEntity)) {
+                // 自动更新用户手机号（支持用户换号后仍可通过微信登录）
+                log.info("自动更新用户手机号: {} -> {}", userInfoEntity.getPhone(), loginParam.getPhone());
+                String oldPhone = userInfoEntity.getPhone();
+                userInfoEntity.setPhone(loginParam.getPhone());
+                log.info("用户 {} 的手机号已从 {} 更新为 {}", userInfoEntity.getUserInfoCode(), oldPhone, loginParam.getPhone());
+            }
+        }
+        
         if (ObjectUtil.isNull(userInfoEntity)) {
             //司机账号需要后台添加
             //todo: 后面业务员端绑定微信账号问题注意下，简单方式就直接不绑定第三方
@@ -262,6 +285,7 @@ public class UserServiceImpl implements UserService {
                     .setLoginSalt(salt)
                     .setType(loginParam.getUserType());
             userInfoDao.save(userInfoEntity);
+            log.info("创建新用户: {}, 手机号: {}", userInfoEntity.getUserInfoCode(), loginParam.getPhone());
 
             //更新平台关联账号，所以微信只能通知当前登录的账号
             userThirdAccountInfoEntity.setUserInfoCode(userInfoEntity.getUserInfoCode()).setUpdateTime(new Date());
@@ -278,21 +302,29 @@ public class UserServiceImpl implements UserService {
             }
             userInfoEntity.setLoginSalt(salt).setUpdateTime(new Date());
             userInfoDao.updateById(userInfoEntity);
+            log.info("更新已存在用户: {}, 手机号: {}", userInfoEntity.getUserInfoCode(), userInfoEntity.getPhone());
         }
 
         //强行更新下第三方账号信息，因为司机可能是后台生成的，这个时候还没有绑定微信账号
         //微信不换，更换手机号码登录，也需要更新下
         //唯一要注意的是 一个user_info_code不可能同时对应相同渠道的两个第三方账号
-        List<UserThirdAccountInfoEntity> existList = userThirdAccountInfoDao.lambdaQuery()
-                .eq(UserThirdAccountInfoEntity::getUserInfoCode, userInfoEntity.getUserInfoCode())
-                .eq(UserThirdAccountInfoEntity::getChannel, userThirdAccountInfoEntity.getChannel())
-                .ne(UserThirdAccountInfoEntity::getThirdAccountId, userThirdAccountInfoEntity.getThirdAccountId())
-                .list();
-        if (existList.size() > 0) {
-            throw new BizException("同个基本账号不允许绑定同平台的多个账号");
+        if (ObjectUtil.isNotNull(userThirdAccountInfoEntity) && ObjectUtil.isNotNull(userThirdAccountInfoEntity.getThirdAccountId())) {
+            List<UserThirdAccountInfoEntity> existList = userThirdAccountInfoDao.lambdaQuery()
+                    .eq(UserThirdAccountInfoEntity::getUserInfoCode, userInfoEntity.getUserInfoCode())
+                    .eq(UserThirdAccountInfoEntity::getChannel, userThirdAccountInfoEntity.getChannel())
+                    .ne(UserThirdAccountInfoEntity::getThirdAccountId, userThirdAccountInfoEntity.getThirdAccountId())
+                    .list();
+            if (existList.size() > 0) {
+                log.warn("用户 {} 尝试绑定多个同渠道账号，当前openid={}, 已绑定openid={}", 
+                        userInfoEntity.getUserInfoCode(), 
+                        userThirdAccountInfoEntity.getThirdAccountUid(),
+                        existList.get(0).getThirdAccountUid());
+                throw new BizException("该微信已绑定其他手机号，请使用绑定的手机号登录");
+            }
+            userThirdAccountInfoEntity.setUserInfoCode(userInfoEntity.getUserInfoCode()).setUpdateTime(new Date());
+            userThirdAccountInfoDao.updateById(userThirdAccountInfoEntity);
+            log.info("更新第三方账号绑定: userInfoCode={}, openid={}", userInfoEntity.getUserInfoCode(), userThirdAccountInfoEntity.getThirdAccountUid());
         }
-        userThirdAccountInfoEntity.setUserInfoCode(userInfoEntity.getUserInfoCode()).setUpdateTime(new Date());
-        userThirdAccountInfoDao.updateById(userThirdAccountInfoEntity);
 
         UserDTO userDTO = BeanUtil.toBean(userInfoEntity, UserDTO.class);
         userDTO.setThirdAccountUid(userThirdAccountInfoEntity.getThirdAccountUid())

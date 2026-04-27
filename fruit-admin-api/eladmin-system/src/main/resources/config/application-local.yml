@@ -151,11 +151,11 @@ wx:
   # 支付配置
   pay:
     #微信公众号或者小程序等的appid
-    app-id: wxe3de7811cccf9f38
+    app-id: wxdc5046c85ba40db2
     #微信支付商户号
-    mch-id: 1633589751
+    mch-id: 1742617927
     #微信支付商户密钥
-    mch-key: QINRONGYI1234567qinrongyi1234567
+    mch-key: FUZHONGWANGfuzhongwang1234567890
     #服务商模式下的子商户号
     sub-mch-id:
     # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）

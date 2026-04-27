@@ -9,6 +9,7 @@ import com.baqiandou.fruit.store.dto.StoreInfoDTO;
 import com.baqiandou.fruit.store.dto.SwitchListDTO;
 import com.baqiandou.fruit.store.param.ApplyDetailParam;
 import com.baqiandou.fruit.store.param.ApplySubmitParam;
+import com.baqiandou.fruit.store.param.B2bAuthParam;
 import com.baqiandou.fruit.store.param.ModifyAddressParam;
 import com.baqiandou.fruit.store.param.StoreDetailParam;
 
@@ -66,4 +67,11 @@ public interface StoreService {
      * @return
      */
     void modifyAddress(ModifyAddressParam modifyAddressParam);
+
+    /**
+     * B2B门店助手授权提交：接收插件返回的门店信息，直接创建/更新门店并设为审核通过
+     * @param b2bAuthParam 插件授权数据
+     * @return 门店编码 storeInfoCode
+     */
+    String b2bAuth(B2bAuthParam b2bAuthParam);
 }

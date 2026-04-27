@@ -322,59 +322,85 @@ export default {
 			this.$apis.payFreight(data).then(res => {
 				wx.hideLoading();
 				if (res) {
-					/* if (res.status == 2) {
-						uni.showModal({
-							title: '提示',
-							content: '已有支付的订单，当前订单无需支付，系统已为您提交',
-							showCancel: false,
+					const wxJsapiCustomSignature = res.wxJsapiCustomSignature;
+					const isB2bOrder = res.isB2bOrder || false;
+					
+					console.log('[B2B支付] 是否为B2B订单:', isB2bOrder);
+					
+					// B2B订单使用 wx.requestCommonPayment
+					if (isB2bOrder) {
+						console.log('[B2B支付] 使用B2B专用支付接口');
+						wx.requestCommonPayment({
+							timeStamp: wxJsapiCustomSignature.timestamp.toString(),
+							nonceStr: wxJsapiCustomSignature.nonceStr,
+							package: wxJsapiCustomSignature.pkg,
+							signType: wxJsapiCustomSignature.signType,
+							paySign: wxJsapiCustomSignature.paySign,
+							mode: 'retail_pay_indirect_goods',
 							success: function(res) {
-								if (res.confirm) {
-									wx.showLoading();
-									setTimeout(() => {
-										wx.hideLoading();
-										that.getDetail();
-									}, 1500);
-								} else if (res.cancel) {
-								}
+								console.log('[B2B支付] 支付成功:', res);
+								wx.showLoading();
+								setTimeout(() => {
+									wx.hideLoading();
+									uni.showToast({
+										title: '支付成功',
+										icon: 'success',
+										duration: 3000
+									});
+									that.getDetail();
+								}, 2000);
+							},
+							fail: function(err) {
+								console.log('[B2B支付] 支付失败:', JSON.stringify(err));
+								var errMsg = err.errMsg || '';
+								var errCode = err.errCode || '';
+								var title = (errCode === -2 || errMsg.indexOf('cancel') > -1)
+									? '已取消支付'
+									: ('支付失败[' + errCode + ']');
+								uni.showModal({
+									title: '支付提示',
+									content: title + '\n' + errMsg,
+									showCancel: false
+								});
 							}
 						});
-						return false;
-					} */
-					const wxJsapiCustomSignature = res.wxJsapiCustomSignature;
-					uni.requestPayment({
-						provider: 'wxpay',
-						timeStamp: wxJsapiCustomSignature.timestamp.toString(), //时间戳
-						nonceStr: wxJsapiCustomSignature.nonceStr, //随机字符串
-						package: wxJsapiCustomSignature.pkg, //统一下单接口返回的 prepay_id 参数值
-						signType: wxJsapiCustomSignature.signType,
-						paySign: wxJsapiCustomSignature.paySign, //签名内容
-						success: function(res) {
-							wx.showLoading();
-							console.log('success:' + JSON.stringify(res));
-							setTimeout(() => {
-								wx.hideLoading();
-								uni.showToast({
-									title: '支付成功',
-									icon: 'success',
-									duration: 3000
+					} else {
+						console.log('[B2B支付] 使用普通支付接口');
+						uni.requestPayment({
+							provider: 'wxpay',
+							timeStamp: wxJsapiCustomSignature.timestamp.toString(),
+							nonceStr: wxJsapiCustomSignature.nonceStr,
+							package: wxJsapiCustomSignature.pkg,
+							signType: wxJsapiCustomSignature.signType,
+							paySign: wxJsapiCustomSignature.paySign,
+							success: function(res) {
+								wx.showLoading();
+								console.log('success:' + JSON.stringify(res));
+								setTimeout(() => {
+									wx.hideLoading();
+									uni.showToast({
+										title: '支付成功',
+										icon: 'success',
+										duration: 3000
+									});
+									that.getDetail();
+								}, 2000);
+							},
+							fail: function(err) {
+								console.log('支付fail:' + JSON.stringify(err));
+								var errMsg = err.errMsg || '';
+								var errCode = err.errCode || '';
+								var title = (errCode === -2 || errMsg.indexOf('cancel') > -1)
+									? '已取消支付'
+									: ('支付失败[' + errCode + ']');
+								uni.showModal({
+									title: '支付提示',
+									content: title + '\n' + errMsg,
+									showCancel: false
 								});
-								that.getDetail();
-							}, 2000);
-						},
-						fail: function(err) {
-							console.log('支付fail:' + JSON.stringify(err));
-							var errMsg = err.errMsg || '';
-							var errCode = err.errCode || '';
-							var title = (errCode === -2 || errMsg.indexOf('cancel') > -1)
-								? '已取消支付'
-								: ('支付失败[' + errCode + ']');
-							uni.showModal({
-								title: '支付提示',
-								content: title + '\n' + errMsg,
-								showCancel: false
-							});
-						}
-					});
+							}
+						});
+					}
 				}
 			});
 		},

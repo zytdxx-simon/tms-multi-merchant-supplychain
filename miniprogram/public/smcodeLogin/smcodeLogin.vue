@@ -178,38 +178,67 @@ export default {
 				});
 				return;
 			}
-			let dataA = {
-				code: that.code
-			};
-			let r = await that.$apis.wxlogin(dataA);
-			const data = {
-				loginType: 'sms',
-				phone: that.phone,
-				userType: 'merchant',
-				verifyCode: that.smcode,
-				openId: r.openId
-			};
-			let userInfo = await that.$apis.login(data);
-			uni.setStorage({
-				key: 'token',
-				data: userInfo.token,
-				success: () => {}
-			});
-			that.$apis.getInfo().then(res => {
-				if (res) {
-					that.userInfo = res;
-					uni.setStorageSync('userInfo', res);
-					if (res.rolePermission == 3) {
-						uni.switchTab({
-							url: '/pages/tabbar/home'
-						});
-					} else {
-						uni.redirectTo({
-							url: '/public/application/application'
-						});
-					}
+				
+			// 每次登录时重新获取最新的code，避免code过期
+			uni.showLoading({ title: '登录中...' });
+			try {
+				const loginRes = await new Promise((resolve, reject) => {
+					uni.login({
+						provider: 'weixin',
+						scopes: 'auth_base',
+						success: resolve,
+						fail: reject
+					});
+				});
+					
+				if (!loginRes.code) {
+					uni.hideLoading();
+					uni.showToast({ title: '获取登录凭证失败', icon: 'none' });
+					return;
 				}
-			});
+					
+				console.log('获取到最新的login code:', loginRes.code);
+					
+				let dataA = {
+					code: loginRes.code
+				};
+				let r = await that.$apis.wxlogin(dataA);
+				const data = {
+					loginType: 'sms',
+					phone: that.phone,
+					userType: 'merchant',
+					verifyCode: that.smcode,
+					openId: r.openId
+				};
+				let userInfo = await that.$apis.login(data);
+				uni.setStorage({
+					key: 'token',
+					data: userInfo.token,
+					success: () => {
+						uni.hideLoading();
+					}
+				});
+				that.$apis.getInfo().then(res => {
+					if (res) {
+						that.userInfo = res;
+						uni.setStorageSync('userInfo', res);
+						if (res.rolePermission == 3) {
+							uni.switchTab({
+								url: '/pages/tabbar/home'
+							});
+						} else {
+							// 新用户：跳转到B2B门店助手插件页面
+							uni.redirectTo({
+								url: '/public/storeAuth/storeAuth'
+							});
+						}
+					}
+				});
+			} catch (err) {
+				uni.hideLoading();
+				console.error('登录失败:', err);
+				uni.showToast({ title: '登录失败，请重试', icon: 'none' });
+			}
 			// this.applyList();
 		},
 		applyList() {

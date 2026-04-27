@@ -456,8 +456,9 @@
 					return;
 				}
 				if(this.userInfo.rolePermission != 3){
+					// 未申请门店：跳转到B2B门店助手插件页面
 					uni.redirectTo({
-						url: '/public/application/application'
+						url: '/public/storeAuth/storeAuth'
 					});
 					return;
 				}
@@ -609,8 +610,9 @@
 			},
 
 			applyNew() {
+				// 新用户：跳转到B2B门店助手插件页面
 				uni.navigateTo({
-					url: '/public/application/application?new=1'
+					url: '/public/storeAuth/storeAuth'
 				});
 			},
 			login() {
@@ -623,8 +625,9 @@
 						// console.log('res', res);
 						if (res) {
 							if (res.rows.length == 0) {
+								// 新用户：跳转到B2B门店助手插件页面
 								uni.navigateTo({
-									url: '/public/application/application'
+									url: '/public/storeAuth/storeAuth'
 								});
 							} else {
 								const arr = res.rows;

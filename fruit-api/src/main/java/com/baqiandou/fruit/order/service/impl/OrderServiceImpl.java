@@ -262,22 +262,62 @@ public class OrderServiceImpl implements OrderService {
                 orderGoodsList
         );
 
+        // 判断是否为B2B订单（用户有已审核通过的B2B门店）
+        boolean isB2bOrder = checkUserB2bStore(userDTO);
+        log.info("========== 【订单支付】 ==========");
+        log.info("订单号: {}", orderInfoEntity.getOrderNo());
+        log.info("用户编码: {}", userDTO.getUserInfoCode());
+        log.info("是否为B2B订单: {}", isB2bOrder);
+        if (isB2bOrder) {
+            log.info("⭐ 使用B2B门店支付接口");
+        } else {
+            log.info("使用普通支付接口");
+        }
+
         unifiedTradeRequest.setOrderNo(orderInfoEntity.getOrderNo())
                 //.setAmount(orderInfoEntity.getNeedFreightAmount())
                 .setAmount(orderInfoEntity.getNeedForePayAmount())
                 .setBody(goodsDescription)
                 .setPlatform(Channel.WECHAT_MINI_PROGRAM.getValue())
                 .setClientIp(payFreightParam.getClientIp())
-                .setThirdAccountId(userDTO.getThirdAccountUid());
-        log.info("unifiedTradeRequest="+unifiedTradeRequest);
+                .setThirdAccountId(userDTO.getThirdAccountUid())
+                .setIsB2bOrder(isB2bOrder);
+        
+        log.info("【支付请求参数】");
+        log.info("订单号: {}", unifiedTradeRequest.getOrderNo());
+        log.info("支付金额: {} 元", unifiedTradeRequest.getAmount());
+        log.info("商品描述: {}", unifiedTradeRequest.getBody());
+        log.info("平台: {}", unifiedTradeRequest.getPlatform());
+        log.info("客户端IP: {}", unifiedTradeRequest.getClientIp());
+        log.info("用户OpenId: {}", unifiedTradeRequest.getThirdAccountId());
+        log.info("B2B标识: {}", unifiedTradeRequest.getIsB2bOrder());
+        
+        long payStartTime = System.currentTimeMillis();
         PayResponse payResponse = payFactory.getPayClient(PayTypeEnum.WECHAT).unifiedTrade(unifiedTradeRequest);
+        long payEndTime = System.currentTimeMillis();
+        
+        log.info("【支付响应结果】");
+        log.info("支付耗时: {} ms", payEndTime - payStartTime);
+        log.info("返回码: {}", payResponse.getCode());
+        log.info("返回消息: {}", payResponse.getMsg());
+        log.info("子返回码: {}", payResponse.getSubCode());
+        log.info("子返回消息: {}", payResponse.getSubMsg());
+        log.info("是否为B2B订单: {}", payResponse.getIsB2bOrder());
+        
         if (!payResponse.getCode().equals(PayConstant.SUCCESS_NUM_VALUE)) {
+            log.error("❌ 支付失败");
+            log.error("错误码: {}", payResponse.getCode());
+            log.error("错误信息: {}", payResponse.getMsg());
+            log.error("子错误码: {}", payResponse.getSubCode());
+            log.error("子错误信息: {}", payResponse.getSubMsg());
             throw new BizException("支付失败，请联系客服~");
         }
+        
+        log.info("✅ 支付成功，准备返回JSAPI参数");
         payFreightDTO.setOrderNo(orderInfoEntity.getOrderNo())
                 .setStatus(orderInfoEntity.getStatus())
                 .setWxJsapiCustomSignature(payResponse.getWxJsapiCustomSignature());
-        log.info("payFreightDTO="+payFreightDTO);
+        log.info("========== 【订单支付完成】 ==========");
         return payFreightDTO;
     }
 
@@ -925,5 +965,29 @@ public class OrderServiceImpl implements OrderService {
                 .findFirst();
 
         return first.orElse(null);
+    }
+
+    /**
+     * 检查用户是否有已审核通过的B2B门店
+     * @param userDTO 用户信息
+     * @return true=B2B订单, false=普通订单
+     */
+    private boolean checkUserB2bStore(UserDTO userDTO) {
+        try {
+            // 查询用户是否有已审核通过的门店
+            long count = storeInfoDao.lambdaQuery()
+                    .eq(StoreInfoEntity::getMerchantInfoCode, userDTO.getUserInfoCode())
+                    .eq(StoreInfoEntity::getAuditStatus, 2) // 2=审核通过
+                    .eq(StoreInfoEntity::getStatus, 1) // 1=已上线
+                    .count();
+            
+            boolean isB2b = count > 0;
+            log.info("用户 {} 的B2B门店检查结果: {}, 门店数量: {}", 
+                    userDTO.getUserInfoCode(), isB2b, count);
+            return isB2b;
+        } catch (Exception e) {
+            log.error("检查用户B2B门店异常，默认使用普通支付", e);
+            return false;
+        }
     }
 }

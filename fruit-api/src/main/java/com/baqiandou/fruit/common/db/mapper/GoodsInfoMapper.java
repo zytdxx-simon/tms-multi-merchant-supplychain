@@ -82,6 +82,36 @@ public interface GoodsInfoMapper extends BaseMapper<GoodsInfoEntity> {
 
 
     /**
+     * 首页热门推荐商品列表（只要商品勾选了首页即可展示，不强依赖area_goods_info）
+     * @param page
+     * @param param
+     * @return
+     */
+    @Select("<script>" +
+            "SELECT COALESCE(agi.area_goods_info_code, gi.goods_info_code) as goods_info_code," +
+            " gi.goods_name," +
+            " gi.goods_img," +
+            " agi.sale_price," +
+            " gi.price_unit," +
+            " agi.price_label," +
+            " gi.corner_mark," +
+            " gi.tag," +
+            " agi.stock," +
+            " gi.specification" +
+            " FROM goods_info gi" +
+            " LEFT JOIN area_goods_info agi ON gi.goods_info_code = agi.goods_info_code" +
+            "<if test=\"param.cityCode != null and param.cityCode != ''\">"+
+            " AND agi.city_code = #{param.cityCode}" +
+            "</if>" +
+            " WHERE gi.status = 1" +
+            " AND gi.is_delete = 0" +
+            " AND gi.index_category_id = #{param.categoryId}" +
+            " ORDER BY gi.weight ASC, gi.create_time DESC" +
+            "</script>")
+    Page<GoodsInfoListDTO> indexList(@Param("page") Page<GoodsInfoEntity> page, @Param("param") GoodsListParam param);
+
+
+    /**
      * 登录并且审核过的情况下活动商品列表
      * @param page
      * @param param

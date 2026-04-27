@@ -14,6 +14,7 @@ import com.baqiandou.fruit.tool.param.SendParam;
 import com.baqiandou.fruit.tool.service.SmsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +36,12 @@ public class SmsServiceImpl implements SmsService {
 
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
+
+    @Value("${sms.dy.sign}")
+    private String smsSign;
+
+    @Value("${sms.dy.verify-code-template}")
+    private String verifyCodeTemplate;
 
     @Override
     public void send(SendParam sendParam) {
@@ -60,8 +67,8 @@ public class SmsServiceImpl implements SmsService {
         SmsSendParam smsSendParam = new SmsSendParam();
         smsSendParam.setPhone(sendParam.getPhone())
                 .setSmsChannel(smsEnum.getSmsChannel())
-                .setTemplateCode(smsEnum.getTemplateCode())
-                .setSign(smsEnum.getSign())
+                .setTemplateCode(verifyCodeTemplate)  // 从配置文件读取
+                .setSign(smsSign)  // 从配置文件读取
                 .setContent(smsEnum.getContentFormat(paramMap))
                 .setContentParam(paramMap)
                 .setChildSmsChannel(smsEnum.getSmsChildChannel());

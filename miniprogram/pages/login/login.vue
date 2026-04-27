@@ -136,61 +136,106 @@ export default {
 		},
 		async getPhoneNumber(e) {
 			const that = this;
+			console.log('[getPhoneNumber] 开始执行');
+			console.log('[getPhoneNumber] event detail:', JSON.stringify(e.detail));
+			
 			if (!this.agreed) {
 				this.showAgree = true;
 				return false;
 			}
+			
+			// 检查是否有错误
+			if (e.detail.errMsg) {
+				console.error('[getPhoneNumber] errMsg:', e.detail.errMsg);
+				if (e.detail.errMsg.includes('deny') || e.detail.errMsg.includes('fail')) {
+					uni.showToast({ title: '您拒绝了授权，请允许获取手机号', icon: 'none', duration: 2000 });
+					return false;
+				}
+			}
+			
 			if (!e.detail.encryptedData) {
+				console.error('[getPhoneNumber] encryptedData 为空');
+				console.error('[getPhoneNumber] 完整返回:', JSON.stringify(e.detail));
+				uni.showToast({ title: '获取手机号失败，请重试', icon: 'none', duration: 2000 });
 				return false;
 			}
-			let dataA = {
-				code: that.code
-			};
-			let r = {};
+				
+			// 每次点击登录时重新获取最新的code，避免code过期
+			uni.showLoading({ title: '登录中...' });
 			try {
-				r = await that.$apis.wxlogin(dataA);
-				uni.setStorage({
-					key: 'openId',
-					data: r.openId
+				const loginRes = await new Promise((resolve, reject) => {
+					uni.login({
+						provider: 'weixin',
+						scopes: 'auth_base',
+						success: resolve,
+						fail: reject
+					});
 				});
-			} catch (err) {
-				uni.redirectTo({
-					url: '/pages/login/login'
-				});
-				return;
-			}
-			if (!that.$_.isEmpty(r)) {
-				const parmars = {
-					loginType: 'auth',
-					phone: '',
-					userType: 'merchant',
-					verifyCode: '',
-					openId: r.openId,
-					encryptedData: e.detail.encryptedData,
-					iv: e.detail.iv
+					
+				if (!loginRes.code) {
+					uni.hideLoading();
+					uni.showToast({ title: '获取登录凭证失败', icon: 'none' });
+					return;
+				}
+					
+				console.log('获取到最新的login code:', loginRes.code);
+					
+				let dataA = {
+					code: loginRes.code
 				};
-				let userInfo = await that.$apis.login(parmars);
-				uni.setStorage({
-					key: 'token',
-					data: userInfo.token,
-					success: () => {
-						that.$apis.getInfo().then(res => {
-							if (res) {
-								that.userInfo = res;
-								uni.setStorageSync('userInfo', res);
-								if (res.rolePermission == 3) {
-									uni.switchTab({
-										url: '/pages/tabbar/home'
-									});
-								} else {
-									uni.redirectTo({
-										url: '/public/application/application'
-									});
+				let r = {};
+				try {
+					r = await that.$apis.wxlogin(dataA);
+					uni.setStorage({
+						key: 'openId',
+						data: r.openId
+					});
+				} catch (err) {
+					uni.hideLoading();
+					console.error('微信登录失败:', err);
+					uni.showToast({ title: '登录失败，请重试', icon: 'none' });
+					return;
+				}
+					
+				if (!that.$_.isEmpty(r)) {
+					const parmars = {
+						loginType: 'auth',
+						phone: '',
+						userType: 'merchant',
+						verifyCode: '',
+						openId: r.openId,
+						encryptedData: e.detail.encryptedData,
+						iv: e.detail.iv
+					};
+					let userInfo = await that.$apis.login(parmars);
+					uni.setStorage({
+						key: 'token',
+						data: userInfo.token,
+						success: () => {
+							uni.hideLoading();
+							that.$apis.getInfo().then(res => {
+								if (res) {
+									that.userInfo = res;
+									uni.setStorageSync('userInfo', res);
+									if (res.rolePermission == 3) {
+										uni.switchTab({
+											url: '/pages/tabbar/home'
+										});
+									} else {
+										// 新用户：跳转到B2B门店助手插件页面
+										uni.redirectTo({
+											url: '/public/storeAuth/storeAuth'
+										});
+									}
 								}
-							}
-						});
-					}
-				});
+							});
+						}
+					});
+				}
+			} catch (err) {
+				uni.hideLoading();
+				console.error('获取login code失败:', err);
+				uni.showToast({ title: '登录失败，请重试', icon: 'none' });
 			}
 		}
 	}

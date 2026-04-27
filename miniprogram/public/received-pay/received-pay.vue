@@ -71,34 +71,73 @@ export default {
 				if (res) {
 					wx.hideLoading();
 					const wxJsapiCustomSignature = res.wxJsapiCustomSignature;
-					uni.requestPayment({
-						provider: 'wxpay',
-						timeStamp: wxJsapiCustomSignature.timestamp.toString(), //时间戳
-						nonceStr: wxJsapiCustomSignature.nonceStr, //随机字符串
-						package: wxJsapiCustomSignature.pkg, //统一下单接口返回的 prepay_id 参数值
-						signType: wxJsapiCustomSignature.signType,
-						paySign: wxJsapiCustomSignature.paySign, //签名内容
-						success: function(res) {
-							that.step = 2;
-							wx.showLoading();
-							setTimeout(() => {
-								wx.hideLoading();
+					const isB2bOrder = res.isB2bOrder || false;
+					
+					console.log('[B2B支付] 是否为B2B订单:', isB2bOrder);
+					
+					// B2B订单使用 wx.requestCommonPayment
+					if (isB2bOrder) {
+						console.log('[B2B支付] 使用B2B专用支付接口');
+						wx.requestCommonPayment({
+							timeStamp: wxJsapiCustomSignature.timestamp.toString(),
+							nonceStr: wxJsapiCustomSignature.nonceStr,
+							package: wxJsapiCustomSignature.pkg,
+							signType: wxJsapiCustomSignature.signType,
+							paySign: wxJsapiCustomSignature.paySign,
+							mode: 'retail_pay_indirect_goods',
+							success: function(res) {
+								console.log('[B2B支付] 支付成功:', res);
+								that.step = 2;
+								wx.showLoading();
+								setTimeout(() => {
+									wx.hideLoading();
+									uni.showToast({
+										title: '支付成功',
+										icon: 'success',
+										duration: 3000
+									});
+								}, 2000);
+							},
+							fail: function(err) {
+								console.log('[B2B支付] 支付失败:', JSON.stringify(err));
 								uni.showToast({
-									title: '支付成功',
+									title: '取消支付',
 									icon: 'success',
 									duration: 3000
 								});
-							}, 2000);
-						},
-						fail: function(err) {
-							uni.showToast({
-								title: '取消支付',
-								icon: 'success',
-								duration: 3000
-							});
-							console.log('fail:' + JSON.stringify(err));
-						}
-					});
+							}
+						});
+					} else {
+						console.log('[B2B支付] 使用普通支付接口');
+						uni.requestPayment({
+							provider: 'wxpay',
+							timeStamp: wxJsapiCustomSignature.timestamp.toString(),
+							nonceStr: wxJsapiCustomSignature.nonceStr,
+							package: wxJsapiCustomSignature.pkg,
+							signType: wxJsapiCustomSignature.signType,
+							paySign: wxJsapiCustomSignature.paySign,
+							success: function(res) {
+								that.step = 2;
+								wx.showLoading();
+								setTimeout(() => {
+									wx.hideLoading();
+									uni.showToast({
+										title: '支付成功',
+										icon: 'success',
+										duration: 3000
+									});
+								}, 2000);
+							},
+							fail: function(err) {
+								uni.showToast({
+									title: '取消支付',
+									icon: 'success',
+									duration: 3000
+								});
+								console.log('fail:' + JSON.stringify(err));
+							}
+						});
+					}
 				}
 			});
 		}

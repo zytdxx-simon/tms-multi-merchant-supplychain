@@ -66,7 +66,7 @@ export default {
 	methods: {
 		apply() {
 			uni.navigateTo({
-				url: '/public/application/application?new=1'
+				url: '/public/storeAuth/storeAuth'
 			});
 		},
 		handlerDetail(id) {

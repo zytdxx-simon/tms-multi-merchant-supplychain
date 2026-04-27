@@ -23,6 +23,7 @@ import com.baqiandou.fruit.common.vo.GnPage;
 import com.baqiandou.fruit.store.dto.*;
 import com.baqiandou.fruit.store.param.ApplyDetailParam;
 import com.baqiandou.fruit.store.param.ApplySubmitParam;
+import com.baqiandou.fruit.store.param.B2bAuthParam;
 import com.baqiandou.fruit.store.param.ModifyAddressParam;
 import com.baqiandou.fruit.store.param.StoreDetailParam;
 import com.baqiandou.fruit.store.service.StoreService;
@@ -193,5 +194,50 @@ public class StoreServiceImpl implements StoreService {
                 .setLat(modifyAddressParam.getLat())
                 .setUpdateTime(new Date());
         storeInfoDao.updateById(storeInfoEntity);
+    }
+
+    @Override
+    public String b2bAuth(B2bAuthParam b2bAuthParam) {
+        UserDTO userDTO = ShiroUtil.getUser();
+
+        // 查找该商户是否已有B2B授权记录（取最新的已审核通过门店）
+        StoreInfoEntity storeInfoEntity = storeInfoDao.lambdaQuery()
+                .eq(StoreInfoEntity::getMerchantInfoCode, userDTO.getUserInfoCode())
+                .eq(StoreInfoEntity::getAuditStatus, AuditStatusEnum.APPROVED.getValue())
+                .orderByDesc(StoreInfoEntity::getApplyTime)
+                .last("LIMIT 1")
+                .one();
+
+        boolean isNew = (storeInfoEntity == null);
+        if (isNew) {
+            storeInfoEntity = new StoreInfoEntity();
+            storeInfoEntity.setApplyCode(StringUtil.generateDataUniqueCode())
+                    .setStoreInfoCode(StringUtil.generateDataUniqueCode())
+                    .setMerchantInfoCode(userDTO.getUserInfoCode())
+                    .setApplyTime(new Date());
+        }
+
+        // 将B2B插件返回的授权信息写入门店记录
+        storeInfoEntity
+                .setStoreName(b2bAuthParam.getStoreName())
+                .setContactPhone(b2bAuthParam.getContactPhone())
+                .setContactName(b2bAuthParam.getContactName())
+                .setAddress(b2bAuthParam.getAddress())
+                .setStoreType(b2bAuthParam.getStoreType())
+                .setBusinessName(b2bAuthParam.getBusinessName())
+                .setBusinessId(b2bAuthParam.getBusinessId())
+                .setB2bOpenid(b2bAuthParam.getB2bOpenid())
+                // B2B插件已经通过微信官方认证，直接设为审核通过
+                .setAuditStatus(AuditStatusEnum.APPROVED.getValue())
+                .setStatus(StatusEnum.NORMAL.getValue())
+                .setApprovedTime(new Date())
+                .setUpdateTime(new Date());
+
+        storeInfoEntity.insertOrUpdate();
+
+        // 清除缓存，让商户权限立即更新
+        userRedisCache.deleteUserId(userDTO);
+
+        return storeInfoEntity.getStoreInfoCode();
     }
 }

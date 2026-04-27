@@ -329,10 +329,6 @@ color: #FF5148;">
 										applyCode = e.applyCode;
 									}
 								});
-								// if (this.new == 1) {
-								// 	this.loading = false;
-								// 	return;
-								// }
 								uni.redirectTo({
 									url: '/public/application-loading/application-loading?applyCode=' +
 										applyCode +
@@ -354,7 +350,10 @@ color: #FF5148;">
 								});
 								return;
 							}
-							this.loading = false;
+							// 无待处理申请，跳转到B2B门店授权页
+							uni.navigateTo({
+								url: '/public/storeAuth/storeAuth'
+							});
 						}
 					});
 				}

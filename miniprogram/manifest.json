@@ -55,11 +55,25 @@
             "urlCheck" : false,
             "minified" : true,
             "es6" : true,
-            "postcss" : true
+            "postcss" : true,
+            "minifyWXSS" : true,
+            "minifyWXML" : true,
+            "autoAudits" : false,
+            "checkInvalidKey" : true,
+            "checkSiteMap" : true,
+            "uploadWithSourceMap" : false,
+            "useMultiFrameMode" : true,
+            "compileHotReLoad" : false,
+            "babelSetting" : {
+                "ignore" : [],
+                "disablePlugins" : [],
+                "outputPath" : ""
+            }
         },
         "optimization" : {
             "subPackages" : true
         },
+        "lazyCodeLoading" : "requiredComponents",
         "usingComponents" : true,
         "permission" : {
             "scope.userLocation" : {
@@ -71,6 +85,10 @@
             "chooseLocation" : {
                 "version" : "1.0.9",
                 "provider" : "wx76a9a06e5b4e693e"
+            },
+            "bb-plugin" : {
+                "version" : "latest",
+                "provider" : "wx69b7451feb427f0e"
             }
         },
         "uniStatistics" : {

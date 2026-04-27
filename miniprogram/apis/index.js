@@ -50,6 +50,9 @@ export const applyDetail = (data) => http.post(`${config.baseUrl}/store/applyDet
 // 门店申请提交(增加/修改)
 export const applySubmit = (data) => http.post(`${config.baseUrl}/store/applySubmit`, data);
 
+// B2B门店助手授权提交
+export const b2bAuthSubmit = (data) => http.post(`${config.baseUrl}/store/b2bAuth`, data);
+
 // 门店切换列表
 export const switchList = (data) => http.post(`${config.baseUrl}/store/switchList`, data, {
 	ignoreToken: true

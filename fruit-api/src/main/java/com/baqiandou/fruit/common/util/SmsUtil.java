@@ -90,6 +90,9 @@ public class SmsUtil {
         //log.info("dyAccessKeyId11='"+dyAccessKeyId+"'");
        // log.info("dyAccessKeySecret11='"+dyAccessKeySecret+"'");
         config.endpoint = "dysmsapi.aliyuncs.com";
+        log.info("[SmsUtil] dyAccessKeyId='{}'", dyAccessKeyId != null ? dyAccessKeyId : "null");
+        log.info("[SmsUtil] 准备发送短信 - 手机号:{}, 签名:{}, 模板代码:{}", 
+                smsSendParam.getPhone(), smsSendParam.getSign(), smsSendParam.getTemplateCode());
         try {
             Client client = new Client(config);
             SendSmsRequest sendSmsRequest = new SendSmsRequest();
@@ -103,10 +106,16 @@ public class SmsUtil {
 
             if (ObjectUtil.isNotNull(sendSmsResponse) && ObjectUtil.isNotNull(sendSmsResponse.getBody()) &&
                     !FIELD_CODE_VALUE.equals(sendSmsResponse.getBody().getCode())) {
+                log.error("[SmsUtil] 短信发送失败 - Code:{}, Message:{}, RequestId:{}", 
+                        sendSmsResponse.getBody().getCode(), 
+                        sendSmsResponse.getBody().getMessage(),
+                        sendSmsResponse.getBody().getRequestId());
                 throw new BizException("dy短信发送失aaa败:" + sendSmsResponse.getBody().getMessage());
             }
             log.info("ali dayu {} send result: {}", sendSmsRequest, sendSmsResponse);
         } catch (Exception e) {
+            log.error("[SmsUtil] 短信发送异常 - 签名:{}, 模板:{}, 错误:{}", 
+                    smsSendParam.getSign(), smsSendParam.getTemplateCode(), e.getMessage(), e);
             throw new BizException("dy短信发送异aa常:" + e.getMessage());
         }
     }

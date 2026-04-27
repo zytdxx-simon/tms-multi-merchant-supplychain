@@ -73,6 +73,10 @@ sms:
   dy:
     access-key-id: 123
     access-key-secret: 123
+    # 短信签名
+    sign: 陕西田邻云科技
+    # 验证码模板代码
+    verify-code-template: SMS_333785080
   # 光云短信
   gy:
     send-msg-url: http://dxapi2.superboss.cc/sms/sendSms
@@ -102,6 +106,8 @@ wx:
     mch-id: 123
     #微信支付商户密钥
     mch-key: 123
+    #微信B2B支付AppKey（用于B2B门店支付签名，测试环境）
+    b2b-app-key: test-b2b-app-key
     #服务商模式下的子商户号
     sub-mch-id:
     # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）

@@ -10,6 +10,7 @@ import com.baqiandou.fruit.store.dto.StoreInfoDTO;
 import com.baqiandou.fruit.store.dto.SwitchListDTO;
 import com.baqiandou.fruit.store.param.ApplyDetailParam;
 import com.baqiandou.fruit.store.param.ApplySubmitParam;
+import com.baqiandou.fruit.store.param.B2bAuthParam;
 import com.baqiandou.fruit.store.param.ModifyAddressParam;
 import com.baqiandou.fruit.store.param.StoreDetailParam;
 import com.baqiandou.fruit.store.service.StoreService;
@@ -107,5 +108,18 @@ public class StoreController {
         storeService.modifyAddress(modifyAddressParam);
 
         return JsonResult.success();
+    }
+
+    /**
+     * B2B门店助手授权提交
+     * 接收小程序 bb-plugin 插件返回的门店授权信息，直接将门店设为审核通过状态
+     */
+    @PostMapping("/b2bAuth")
+    public JsonResult b2bAuth(@RequestBody @Valid B2bAuthParam b2bAuthParam) {
+        String storeInfoCode = storeService.b2bAuth(b2bAuthParam);
+        Map<String, String> map = new HashMap<>(1);
+        map.put("storeInfoCode", storeInfoCode);
+
+        return JsonResult.success(map);
     }
 }

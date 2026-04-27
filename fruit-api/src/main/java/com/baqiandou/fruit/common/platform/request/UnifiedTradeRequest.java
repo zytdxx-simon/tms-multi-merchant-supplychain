@@ -51,4 +51,9 @@ public class UnifiedTradeRequest {
      * 交易类型
      */
     private String tradeType;
+
+    /**
+     * 是否为B2B订单（微信B2B门店认证用户）
+     */
+    private Boolean isB2bOrder;
 }

@@ -67,7 +67,13 @@ public class GoodsServiceImpl implements GoodsService {
             userDTO = userService.getInfo(JwtUtils.getUserDTOSimple(goodsListParam.getXAuthToken()));
         }
 
-        Page<GoodsInfoListDTO> page = goodsInfoMapper.list(goodsListParam.ofPage(), goodsListParam);
+        Page<GoodsInfoListDTO> page;
+        if (goodsListParam.getIsIndex() != null && goodsListParam.getIsIndex() != 0) {
+            // 首页热门推荐：只要商品勾选了首页即可展示，不强依赖area_goods_info
+            page = goodsInfoMapper.indexList(goodsListParam.ofPage(), goodsListParam);
+        } else {
+            page = goodsInfoMapper.list(goodsListParam.ofPage(), goodsListParam);
+        }
         if (!isLogin || ObjectUtil.isNull(userDTO) || !RolePermissionEnum.THREE.getValue().equals(userDTO.getRolePermission())) {
             page.getRecords().forEach(goods -> {
                 goods.setSalePrice(BigDecimal.ZERO).setPriceLabel("");

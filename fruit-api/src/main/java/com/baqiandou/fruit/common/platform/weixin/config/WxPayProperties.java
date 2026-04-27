@@ -27,6 +27,16 @@ public class WxPayProperties {
   private String mchKey;
 
   /**
+   * 微信B2B支付AppKey（用于B2B门店支付签名）
+   */
+  private String b2bAppKey;
+
+  /**
+   * 微信B2B OfferID（用于B2B门店业务）
+   */
+  private String offerId;
+
+  /**
    * 服务商模式下的子商户公众账号ID，普通模式请不要配置，请在配置文件中将对应项删除
    */
   private String subAppId;

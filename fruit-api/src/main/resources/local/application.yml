@@ -5,7 +5,7 @@ spring:
   profiles:
     active: local
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/fruit?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/fruit?serverTimezone=Asia/Shanghai
     username: root
     password: Tly@aliyun
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -73,6 +73,10 @@ sms:
   dy:
     access-key-id: LTAI5tL3sKt4pS8ozHKMCzK5
     access-key-secret: 753qJ84j5cQmilj3uE59x2RYvfo8iY
+    # 短信签名
+    sign: 陕西田邻云科技
+    # 验证码模板代码
+    verify-code-template: SMS_333785080
   # 光云短信
   gy:
     send-msg-url: http://dxapi2.superboss.cc/sms/sendSms
@@ -100,9 +104,13 @@ wx:
     #微信公众号或者小程序等的appid
     app-id: wxdc5046c85ba40db2
     #微信支付商户号
-    mch-id: 1742490518
+    mch-id: 1744600020
     #微信支付商户密钥
     mch-key: FUZHONGWANGfuzhongwang1234567890
+    #微信B2B支付AppKey（用于B2B门店支付签名）
+    b2b-app-key: 9bhO2k1wUbsJNJDL2QoPi35zXjUytObU
+    #微信B2B OfferID（用于B2B门店业务）
+    offer-id: 1450518213
     #服务商模式下的子商户号
     sub-mch-id:
     # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）

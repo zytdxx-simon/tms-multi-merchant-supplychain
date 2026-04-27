@@ -74,7 +74,14 @@
 		}, {
 			"path": "application/application",
 			"style": {
-				"navigationBarTitleText": "申请资料填写",
+				"navigationBarTitleText": "申请资料填写（旧版备份）",
+				"enablePullDownRefresh": false
+			}
+		
+		}, {
+			"path": "storeAuth/storeAuth",
+			"style": {
+				"navigationBarTitleText": "门店授权认证",
 				"enablePullDownRefresh": false
 			}
 

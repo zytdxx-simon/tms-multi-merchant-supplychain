@@ -50,4 +50,9 @@ public class PayResponse {
      */
     private WxJsapiCustomSignature wxJsapiCustomSignature;
 
+    /**
+     * 是否为B2B订单（用于前端判断使用哪种支付接口）
+     */
+    private Boolean isB2bOrder;
+
 }

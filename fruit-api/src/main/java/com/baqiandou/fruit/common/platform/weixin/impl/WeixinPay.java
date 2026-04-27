@@ -26,6 +26,7 @@ import me.chanjar.weixin.common.util.RandomUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Resource;
 import java.util.HashMap;
@@ -34,6 +35,7 @@ import java.util.Map;
 /**
  * @author surjur
  */
+@Slf4j
 @Component
 public class WeixinPay implements Pay {
 
@@ -51,6 +53,12 @@ public class WeixinPay implements Pay {
 
     @Value("${wx.mp.mp-config.app-id}")
     private String mpAppId;
+
+    /**
+     * 微信B2B支付AppKey（用于B2B门店支付签名）
+     */
+    @Value("${wx.pay.b2b-app-key}")
+    private String b2bAppKey;
 
     /**
      * 运费支付回调地址
@@ -73,6 +81,19 @@ public class WeixinPay implements Pay {
 
     @Override
     public PayResponse unifiedTrade(UnifiedTradeRequest unifiedTradeRequest) {
+        // ⭐ 打印支付请求开始日志
+        log.info("========== 【微信支付统一下单开始】 ==========");
+        log.info("【订单信息】");
+        log.info("订单号: {}", unifiedTradeRequest.getOrderNo());
+        log.info("订单金额: {} 元", unifiedTradeRequest.getAmount());
+        log.info("商品描述: {}", unifiedTradeRequest.getBody());
+        log.info("客户端IP: {}", unifiedTradeRequest.getClientIp());
+        log.info("第三方账号ID: {}", unifiedTradeRequest.getThirdAccountId());
+        log.info("支付平台: {}", unifiedTradeRequest.getPlatform());
+        
+        // ⭐ 判断支付类型
+        boolean isB2bOrder = unifiedTradeRequest.getIsB2bOrder() != null && unifiedTradeRequest.getIsB2bOrder();
+        log.info("【支付类型】: {}", isB2bOrder ? "⭐ B2B门店支付" : "普通支付");
         WxPayUnifiedOrderRequest request = new WxPayUnifiedOrderRequest();
         request.setBody(unifiedTradeRequest.getBody())
             .setOutTradeNo(unifiedTradeRequest.getOrderNo())
@@ -97,15 +118,31 @@ public class WeixinPay implements Pay {
 
         if (!SPRING_ACTIVE_PROD.equals(springActive)) {
             request.setTotalFee(1);
+            log.info("【测试环境】金额调整为1分");
         }
+        
+        log.info("【请求参数详情】");
+        log.info("body(商品描述): {}", request.getBody());
+        log.info("outTradeNo(商户订单号): {}", request.getOutTradeNo());
+        log.info("totalFee(订单金额/分): {}", request.getTotalFee());
+        log.info("spbillCreateIp(终端IP): {}", request.getSpbillCreateIp());
+        log.info("tradeType(交易类型): {}", request.getTradeType());
+        log.info("openid(用户openid): {}", request.getOpenid());
+        log.info("notifyUrl(回调地址): {}", request.getNotifyUrl());
+        log.info("signType(签名类型): {}", request.getSignType());
         PayResponse payResponse = new PayResponse();
         WxPayUnifiedOrderResult wxPayUnifiedOrderResult;
         try {
             if (Channel.WECHAT_PUBLIC_ACCOUNT.getValue().equals(unifiedTradeRequest.getPlatform())) {
                 wxPayService.getConfig().setAppId(mpAppId);
+                log.info("使用公众号AppId: {}", mpAppId);
             }
             
             // 打印签名前的完整信息，用于调试
+            log.info("【签名前配置信息】");
+            log.info("appId: {}", wxPayService.getConfig().getAppId());
+            log.info("mchId: {}", wxPayService.getConfig().getMchId());
+            log.info("mchKey: {}", wxPayService.getConfig().getMchKey() != null ? "****" : "null");
             System.out.println("\n========== 【微信支付签名调试信息】 ==========");
             System.out.println("【签名前参数】");
             System.out.println("appId: " + wxPayService.getConfig().getAppId());
@@ -123,6 +160,9 @@ public class WeixinPay implements Pay {
             request.checkAndSign(wxPayService.getConfig());
             
             // 打印签名后的信息
+            log.info("【签名后信息】");
+            log.info("sign(签名): {}", request.getSign());
+            log.info("nonceStr(随机字符串): {}", request.getNonceStr());
             System.out.println("\n【签名后参数】");
             System.out.println("sign: " + request.getSign());
             System.out.println("nonceStr: " + request.getNonceStr());
@@ -144,18 +184,18 @@ public class WeixinPay implements Pay {
             String calculatedSign = SignUtils.createSign(signParams, WxPayConstants.SignType.MD5,
                     wxPayService.getConfig().getMchKey(), new String[0]);
             
-            System.out.println("\n【SDK签名验证】");
-            System.out.println("SDK计算的签名: " + calculatedSign);
-            System.out.println("request中的签名: " + request.getSign());
+            log.info("【SDK签名验证】");
+            log.info("SDK计算的签名: {}", calculatedSign);
+            log.info("request中的签名: {}", request.getSign());
             if (calculatedSign.equals(request.getSign())) {
-                System.out.println("✅ 两次签名一致");
+                log.info("✅ 两次签名一致");
             } else {
-                System.out.println("❌ 两次签名不一致！");
+                log.error("❌ 两次签名不一致！");
             }
             
             // 打印完整的签名字符串（用于验证）
-            System.out.println("\n【完整签名字符串】（用于MD5验证）");
-            System.out.println("appid=" + wxPayService.getConfig().getAppId() 
+            log.info("【完整签名字符串】");
+            String signString = "appid=" + wxPayService.getConfig().getAppId() 
                 + "&body=" + request.getBody()
                 + "&mch_id=" + wxPayService.getConfig().getMchId()
                 + "&nonce_str=" + request.getNonceStr()
@@ -166,21 +206,36 @@ public class WeixinPay implements Pay {
                 + "&spbill_create_ip=" + request.getSpbillCreateIp()
                 + "&total_fee=" + request.getTotalFee()
                 + "&trade_type=" + request.getTradeType()
-                + "&key=" + wxPayService.getConfig().getMchKey());
-            System.out.println("========== 【微信支付签名调试信息结束】 ==========\n");
+                + "&key=" + wxPayService.getConfig().getMchKey();
+            log.info("签名字符串: {}", signString);
             
+            // ⭐ 调用微信统一下单接口
+            log.info("【调用微信统一下单接口】");
+            long startTime = System.currentTimeMillis();
             wxPayUnifiedOrderResult = wxPayService.unifiedOrder(request);
+            long endTime = System.currentTimeMillis();
+            log.info("微信接口响应时间: {} ms", endTime - startTime);
+            
             payResponse.setCode(wxPayUnifiedOrderResult.getReturnCode())
                     .setMsg(wxPayUnifiedOrderResult.getReturnMsg());
+            
+            log.info("【微信返回结果】");
+            log.info("return_code: {}", wxPayUnifiedOrderResult.getReturnCode());
+            log.info("return_msg: {}", wxPayUnifiedOrderResult.getReturnMsg());
             if (wxPayUnifiedOrderResult.getReturnCode().equals(PayConstant.SUCCESS_CODE_VALUE)) {
                 if (wxPayUnifiedOrderResult.getResultCode().equals(PayConstant.SUCCESS_CODE_VALUE)) {
                     payResponse.setCode(PayConstant.SUCCESS_NUM_VALUE)
                             .setSubMsg(wxPayUnifiedOrderResult.getReturnMsg())
                             .setSubCode(wxPayUnifiedOrderResult.getResultCode());
+                    log.info("✅ 统一下单成功");
                 } else {
                     payResponse.setSubCode(wxPayUnifiedOrderResult.getErrCode())
                             .setSubMsg(wxPayUnifiedOrderResult.getErrCodeDes());
+                    log.error("❌ 统一下单失败 - 业务错误");
+                    log.error("err_code: {}", wxPayUnifiedOrderResult.getErrCode());
+                    log.error("err_code_des: {}", wxPayUnifiedOrderResult.getErrCodeDes());
                     logUtil.sendCustomLog("WeixinPay.unifiedTrade", unifiedTradeRequest, payResponse, null);
+                    log.info("========== 【微信支付统一下单结束 - 失败】 ==========");
                     return payResponse;
                 }
             }
@@ -189,12 +244,25 @@ public class WeixinPay implements Pay {
                     .setMsg(e.getReturnMsg())
                     .setSubCode(e.getErrCode())
                     .setSubMsg(e.getErrCodeDes());
+            log.error("❌ 统一下单失败 - 微信异常");
+            log.error("异常类型: WxPayException");
+            log.error("return_code: {}", e.getReturnCode());
+            log.error("return_msg: {}", e.getReturnMsg());
+            log.error("err_code: {}", e.getErrCode());
+            log.error("err_code_des: {}", e.getErrCodeDes());
+            log.error("异常堆栈: ", e);
             logUtil.sendCustomLog("WeixinPay.unifiedTrade.WxPayException", unifiedTradeRequest, payResponse, e);
+            log.info("========== 【微信支付统一下单结束 - 异常】 ==========");
             return payResponse;
         } catch (Exception e) {
             payResponse.setCode(PayConstant.FAIL_NUM_VALUE)
                     .setMsg(e.getMessage());
+            log.error("❌ 统一下单失败 - 系统异常");
+            log.error("异常类型: {}", e.getClass().getName());
+            log.error("异常信息: {}", e.getMessage());
+            log.error("异常堆栈: ", e);
             logUtil.sendCustomLog("WeixinPay.unifiedTrade.Exception", unifiedTradeRequest, payResponse, e);
+            log.info("========== 【微信支付统一下单结束 - 异常】 ==========");
             return payResponse;
         }
 
@@ -213,10 +281,33 @@ public class WeixinPay implements Pay {
             signMap.put("nonceStr", randomStr);
             signMap.put("package", wxJsapiCustomSignature.getPkg());
             signMap.put("signType", WxPayConstants.SignType.MD5);
+            
+            // 判断是否为B2B订单，使用不同的AppKey签名
+            String signKey = isB2bOrder ? b2bAppKey : wxPayService.getConfig().getMchKey();
+            
+            log.info("【JSAPI支付参数生成】");
+            log.info("是否为B2B订单: {}", isB2bOrder);
+            log.info("签名Key类型: {}", isB2bOrder ? "B2B-AppKey" : "MchKey");
+            log.info("appId: {}", appId);
+            log.info("timeStamp: {}", timestamp);
+            log.info("nonceStr: {}", randomStr);
+            log.info("package: {}", wxJsapiCustomSignature.getPkg());
+            log.info("signType: {}", WxPayConstants.SignType.MD5);
+            
             wxJsapiCustomSignature.setPaySign(SignUtils.createSign(signMap, WxPayConstants.SignType.MD5,
-                    wxPayService.getConfig().getMchKey(), new String[0]));
+                    signKey, new String[0]));
             payResponse.setWxJsapiCustomSignature(wxJsapiCustomSignature);
             payResponse.setCodeUrl(wxPayUnifiedOrderResult.getCodeURL());
+            
+            // 设置B2B订单标识
+            payResponse.setIsB2bOrder(isB2bOrder);
+            
+            log.info("【JSAPI支付参数】");
+            log.info("paySign: {}", wxJsapiCustomSignature.getPaySign());
+            log.info("prepayId: {}", wxPayUnifiedOrderResult.getPrepayId());
+            log.info("⭐ 支付类型: {}", isB2bOrder ? "B2B门店支付" : "普通支付");
+            
+            log.info("========== 【微信支付统一下单成功】 ==========");
         }
 
         return payResponse;
@@ -224,6 +315,14 @@ public class WeixinPay implements Pay {
 
     @Override
     public PayResponse refund(RefundRequest refundRequest) {
+        // ⭐ 打印退款请求开始日志
+        log.info("========== 【微信退款开始】 ==========");
+        log.info("【退款信息】");
+        log.info("订单号: {}", refundRequest.getOrderNo());
+        log.info("订单金额: {} 元", refundRequest.getOrderAmount());
+        log.info("退款金额: {} 元", refundRequest.getAmount());
+        log.info("退款回调地址: {}", refundRequest.getRefundNotifyUrl());
+        
         WxPayRefundRequest wxPayRefundRequest = new WxPayRefundRequest();
         wxPayRefundRequest.setOutTradeNo(refundRequest.getOrderNo())
                 .setOutRefundNo(StringUtil.generateDataUniqueCode())
@@ -236,23 +335,54 @@ public class WeixinPay implements Pay {
         }
         if (!SPRING_ACTIVE_PROD.equals(springActive)) {
             wxPayRefundRequest.setTotalFee(1).setRefundFee(1);
+            log.info("【测试环境】金额调整为1分");
         }
+        
+        log.info("【退款请求参数】");
+        log.info("outTradeNo(商户订单号): {}", wxPayRefundRequest.getOutTradeNo());
+        log.info("outRefundNo(退款单号): {}", wxPayRefundRequest.getOutRefundNo());
+        log.info("totalFee(订单金额/分): {}", wxPayRefundRequest.getTotalFee());
+        log.info("refundFee(退款金额/分): {}", wxPayRefundRequest.getRefundFee());
+        log.info("notifyUrl(回调地址): {}", wxPayRefundRequest.getNotifyUrl());
+        
         PayResponse payResponse = new PayResponse();
         try {
+            long startTime = System.currentTimeMillis();
             WxPayRefundResult wxPayRefundResult = wxPayService.refund(wxPayRefundRequest);
+            long endTime = System.currentTimeMillis();
+            
+            log.info("【微信退款返回】");
+            log.info("响应时间: {} ms", endTime - startTime);
+            log.info("return_code: {}", wxPayRefundResult.getReturnCode());
+            log.info("return_msg: {}", wxPayRefundResult.getReturnMsg());
+            log.info("result_code: {}", wxPayRefundResult.getResultCode());
+            
             if (SUCCESS_VALUE.equals(wxPayRefundResult.getReturnCode()) && SUCCESS_VALUE.equals(wxPayRefundResult.getResultCode())) {
                 payResponse.setCode(PayConstant.SUCCESS_NUM_VALUE);
+                log.info("✅ 退款成功");
             } else {
                 payResponse.setCode(wxPayRefundResult.getErrCode()).setMsg(wxPayRefundResult.getErrCodeDes());
+                log.error("❌ 退款失败");
+                log.error("err_code: {}", wxPayRefundResult.getErrCode());
+                log.error("err_code_des: {}", wxPayRefundResult.getErrCodeDes());
                 logUtil.sendCustomLog("WeixinPay.refund", refundRequest, wxPayRefundResult, null);
             }
         } catch (WxPayException e) {
+            log.error("❌ 退款失败 - 微信异常");
+            log.error("err_code: {}", e.getErrCode());
+            log.error("err_code_des: {}", e.getErrCodeDes());
+            log.error("异常堆栈: ", e);
             payResponse.setCode(e.getErrCode()).setMsg(e.getErrCodeDes());
             logUtil.sendCustomLog("WeixinPay.refund.WxPayException", refundRequest, payResponse, e);
         } catch (Exception e) {
+            log.error("❌ 退款失败 - 系统异常");
+            log.error("异常类型: {}", e.getClass().getName());
+            log.error("异常信息: {}", e.getMessage());
+            log.error("异常堆栈: ", e);
             payResponse.setCode(PayConstant.FAIL_NUM_VALUE).setMsg(e.getMessage());
             logUtil.sendCustomLog("WeixinPay.refund.Exception", refundRequest, payResponse, e);
         }
+        log.info("========== 【微信退款结束】 ==========");
         return payResponse;
     }
 

@@ -415,8 +415,9 @@
 					return;
 				}
 				if(this.userInfo.rolePermission != 3){
+					// 未申请门店：跳转到B2B门店助手插件页面
 					uni.redirectTo({
-						url: '/public/application/application'
+						url: '/public/storeAuth/storeAuth'
 					});
 					return;
 				}
