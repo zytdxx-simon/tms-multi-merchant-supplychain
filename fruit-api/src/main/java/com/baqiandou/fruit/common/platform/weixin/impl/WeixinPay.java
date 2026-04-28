@@ -140,16 +140,23 @@ public class WeixinPay implements Pay {
             signDataMap.put("attach", "B2B_ORDER");
             
             // 商品信息（强烈建议添加，提升支付体验）
-            // 注意：这里使用简化的商品信息，实际应该从订单中获取商品列表
+            // 注意：product_info中的title和category也建议使用英文，避免编码问题
             Map<String, Object> productInfoMap = new java.util.LinkedHashMap<>();
             java.util.List<Map<String, Object>> productList = new java.util.ArrayList<>();
             Map<String, Object> product = new java.util.LinkedHashMap<>();
             product.put("spu_id", unifiedTradeRequest.getOrderNo()); // 使用订单号作为SPU ID
             product.put("sku_id", "SKU_" + unifiedTradeRequest.getOrderNo()); // 使用订单号生成SKU ID
-            product.put("title", unifiedTradeRequest.getBody()); // 商品标题
+            
+            // title使用英文（与description保持一致）
+            String productTitle = description; // 使用上面已经转成英文的description
+            product.put("title", productTitle);
+            
             product.put("path", "public/order-detail/order-detail?id=" + unifiedTradeRequest.getOrderNo()); // 商品详情页路径
             product.put("head_img", "https://www.fuzhongwang.cn/imgs/logo.png"); // 商品主图（使用logo）
-            product.put("category", "食品饮料"); // 商品类目
+            
+            // category使用英文
+            product.put("category", "Food & Beverage"); // 食品饮料（英文）
+            
             product.put("org_price", orderAmount); // 原价（分）
             product.put("sale_price", orderAmount); // 售价（分）
             product.put("quantity", 1); // 数量
@@ -161,8 +168,10 @@ public class WeixinPay implements Pay {
             signDataMap.put("delivery_type", 4); // B2B订单通常为无需配送
             
             // 环境标识：根据环境选择AppKey（env=0 现网，env=1 沙箱）
-            // TODO: 测试阶段使用沙箱环境（env=1），正式上线后改为env=0
-            int env = 1; // 1=沙箱, 0=现网
+            // 重要：沙箱环境仅用于调试签名和参数格式，不能完成真实支付
+            // 正式测试和上线必须使用现网环境（env=0）
+            // TODO: 沙箱测试完成后，改为 env=0 切换现网环境
+            int env = 1; // 1=沙箱（仅测试签名）, 0=现网（真实支付）
             signDataMap.put("env", env);
             
             // 转换为JSON字符串（去除逗号后的空格）
