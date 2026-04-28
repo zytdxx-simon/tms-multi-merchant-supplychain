@@ -255,12 +255,10 @@ public class OrderServiceImpl implements OrderService {
         }
         log.info("统一下单description={}", goodsDescription);
 
-        // 微信2025年订单管理强制要求：异步上报购物订单信息（失败不影响支付流程）
-        wxPayV3ShoppingOrderService.uploadShoppingOrder(
-                orderInfoEntity.getOrderNo(),
-                userDTO.getThirdAccountUid(),
-                orderGoodsList
-        );
+        // 注意：发货信息上报已移除，因为：
+        // 1. B2B支付没有传统的支付回调，无法在支付成功时自动上报
+        // 2. 发货信息应该在"实际发货后"才上报，而不是在"支付发起时"
+        // 3. 如需上报发货信息，应在后台管理系统发货时调用 wxPayV3ShoppingOrderService.uploadShippingInfo()
 
         // 统一使用B2B支付
         log.info("========== 【订单支付】 ==========");
