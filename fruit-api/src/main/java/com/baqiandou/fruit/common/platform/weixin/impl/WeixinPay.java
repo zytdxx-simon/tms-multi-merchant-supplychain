@@ -168,10 +168,9 @@ public class WeixinPay implements Pay {
             signDataMap.put("delivery_type", 4); // B2B订单通常为无需配送
             
             // 环境标识：根据环境选择AppKey（env=0 现网，env=1 沙箱）
-            // 重要：沙箱环境仅用于调试签名和参数格式，不能完成真实支付
-            // 正式测试和上线必须使用现网环境（env=0）
-            // TODO: 沙箱测试完成后，改为 env=0 切换现网环境
-            int env = 1; // 1=沙箱（仅测试签名）, 0=现网（真实支付）
+            // 重要：沙箱环境不支持B2B真实支付，必须使用现网环境测试
+            // 沙箱环境问题：即使签名正确也会报invalid signature 702002
+            int env = 0; // 0=现网（真实支付）, 1=沙箱（仅调试接口，不支持支付）
             signDataMap.put("env", env);
             
             // 转换为JSON字符串（去除逗号后的空格）
