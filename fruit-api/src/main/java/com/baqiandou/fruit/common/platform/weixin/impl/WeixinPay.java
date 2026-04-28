@@ -126,11 +126,8 @@ public class WeixinPay implements Pay {
             
             // 金额信息（单位：分）
             Map<String, Object> amountMap = new java.util.LinkedHashMap<>();
+            // 使用订单真实金额（已转换为分）
             int orderAmount = unifiedTradeRequest.getAmount().multiply(new BigDecimal("100")).intValue();
-            if (!SPRING_ACTIVE_PROD.equals(springActive)) {
-                orderAmount = 1;
-                log.info("【测试环境】金额调整为1分");
-            }
             amountMap.put("order_amount", orderAmount);
             // 注意：部分成功案例中没有currency字段，但官方文档要求必须有，保留此字段
             amountMap.put("currency", "CNY");

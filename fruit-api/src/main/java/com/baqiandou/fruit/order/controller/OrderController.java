@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.util.Map;
 
 /**
  * @author surjur
@@ -102,4 +103,18 @@ public class OrderController {
         RedDotDTO redDotDTO = orderService.redDot();
 
         return JsonResult.success(redDotDTO);
-    }}
+    }
+
+    /**
+     * B2B支付成功后更新订单状态（由前端支付成功回调调用）
+     * @param param 包含orderNo的对象
+     * @return
+     */
+    @PostMapping("/updateB2bPayStatus")
+    public JsonResult updateB2bPayStatus(@RequestBody Map<String, String> param) {
+        String orderNo = param.get("orderNo");
+        log.info("【B2B支付成功回调】更新订单状态, 订单号: {}", orderNo);
+        orderService.updateB2bPaySuccess(orderNo);
+        return JsonResult.success();
+    }
+}

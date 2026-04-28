@@ -72,4 +72,10 @@ public interface OrderService {
      */
     RedDotDTO redDot();
 
+    /**
+     * B2B支付成功后更新订单状态（由前端支付成功回调调用）
+     * @param orderNo 订单号
+     */
+    void updateB2bPaySuccess(String orderNo);
+
 }

@@ -179,6 +179,7 @@ font-weight: 600;"
 
 <script>
 import _ from 'loadsh';
+import { updateB2bPayStatus } from '../../apis/index.js';
 export default {
 	async onLoad(options) {
 		//async/await,当执行完APP生命周期中的onlaunch，再执行页面中的业务逻辑
@@ -363,14 +364,39 @@ export default {
 							console.log('========================================');
 							console.log('[B2B支付] ✅ 支付成功:', JSON.stringify(res));
 							console.log('========================================');
-							uni.showToast({
-								title: '支付成功',
-								icon: 'success',
-								duration: 3000
+							
+							// 支付成功后，调用后端接口更新订单状态为"已支付"
+							console.log('[B2B支付] 调用后端更新订单状态, 订单号:', orderNo);
+							updateB2bPayStatus({orderNo: orderNo}).then(updateRes => {
+								console.log('[B2B支付] 订单状态更新成功:', updateRes);
+														
+								// 显示支付成功提示，3秒后跳转到"我的订单"页面
+								uni.showToast({
+									title: '支付成功',
+									icon: 'success',
+									duration: 3000
+								});
+								setTimeout(() => {
+									// 跳转到"我的订单"页面
+									uni.reLaunch({
+										url: '/public/order/order'
+									});
+								}, 3000);
+							}).catch(err => {
+								console.error('[B2B支付] 订单状态更新失败:', err);
+								// 即使更新失败，也跳转
+								uni.showToast({
+									title: '支付成功',
+									icon: 'success',
+									duration: 3000
+								});
+								setTimeout(() => {
+									// 跳转到"我的订单"页面
+									uni.reLaunch({
+										url: '/public/order/order'
+									});
+								}, 3000);
 							});
-							setTimeout(() => {
-								that.getDetail();
-							}, 2000);
 						},
 						fail: function(err) {
 							console.log('========================================');

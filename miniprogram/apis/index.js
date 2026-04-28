@@ -130,6 +130,9 @@ export const create = (data) => http.post(`${config.baseUrl}/order/create`, data
 // 订单支付
 export const payFreight = (data) => http.post(`${config.baseUrl}/order/payFreight`, data);
 
+// B2B支付成功后更新订单状态
+export const updateB2bPayStatus = (data) => http.post(`${config.baseUrl}/order/updateB2bPayStatus`, data);
+
 // 订单列表
 export const orderList = (data) => http.post(`${config.baseUrl}/order/list`, data);
 

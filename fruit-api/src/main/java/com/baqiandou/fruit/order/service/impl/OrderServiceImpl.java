@@ -314,6 +314,7 @@ public class OrderServiceImpl implements OrderService {
             log.info("signature: {}", payResponse.getSignature());
             log.info("paySig: {}", payResponse.getPaySig());
             
+            // 注意：B2B支付不在这里更新订单状态，而是由前端支付成功回调后调用后端接口更新
             payFreightDTO.setOrderNo(orderInfoEntity.getOrderNo())
                     .setStatus(orderInfoEntity.getStatus())
                     .setSignData(payResponse.getSignData())
@@ -1000,5 +1001,34 @@ public class OrderServiceImpl implements OrderService {
             log.error("检查用户B2B门店异常，默认使用普通支付", e);
             return false;
         }
+    }
+
+    @Override
+    public void updateB2bPaySuccess(String orderNo) {
+        log.info("【B2B支付成功】开始更新订单状态, 订单号: {}", orderNo);
+        
+        // 查询订单
+        OrderInfoEntity orderInfoEntity = orderInfoDao.lambdaQuery()
+                .eq(OrderInfoEntity::getOrderNo, orderNo)
+                .one();
+        
+        if (ObjectUtil.isNull(orderInfoEntity)) {
+            log.error("【B2B支付成功】订单不存在: {}", orderNo);
+            throw new BizException("订单不存在");
+        }
+        
+        // 检查订单状态（必须是待支付状态）
+        if (!orderInfoEntity.getStatus().equals(OrderInfoStatusEnum.TO_PAY_FREIGHT.getValue())) {
+            log.warn("【B2B支付成功】订单状态不正确, 当前状态: {}, 订单号: {}", 
+                    orderInfoEntity.getStatus(), orderNo);
+            throw new BizException("订单状态不正确");
+        }
+        
+        // 更新订单状态为已支付
+        orderInfoEntity.setStatus(OrderInfoStatusEnum.HAD_TO_PAY_FREIGHT.getValue())
+                .setUpdateTime(new Date());
+        orderInfoDao.updateById(orderInfoEntity);
+        
+        log.info("✅ 【B2B支付成功】订单状态已更新为已支付, 订单号: {}", orderNo);
     }
 }
