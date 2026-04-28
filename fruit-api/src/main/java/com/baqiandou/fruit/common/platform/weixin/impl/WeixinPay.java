@@ -165,11 +165,13 @@ public class WeixinPay implements Pay {
             int env = 1; // 1=沙箱, 0=现网
             signDataMap.put("env", env);
             
-            // 转换为JSON字符串
-            String signDataJson = JSON.toJSONString(signDataMap);
+            // 转换为JSON字符串（去除逗号后的空格）
+            // 注意：微信文档要求JSON中不能有多余空格，否则签名会失败
+            String signDataJson = JSON.toJSONString(signDataMap, false);
             
             log.info("【B2B signData生成】");
             log.info("signData: {}", signDataJson);
+            log.info("signData长度: {} 字符", signDataJson.length());
             
             // 计算用户态签名 signature = HMAC-SHA256(sessionKey, signData)
             String sessionKey = getSessionKey(unifiedTradeRequest.getThirdAccountId());
@@ -182,7 +184,7 @@ public class WeixinPay implements Pay {
             log.info("signature: {}", signature);
             
             // 计算支付签名 paySig = HMAC-SHA256(appKey, uri + "&" + signData)
-            // 注意：根据微信官方社区案例，调用wx.requestCommonPayment时，uri固定为requestCommonPayment（不包含路径前缀）
+            // 注意：根据微信官方文档，uri固定为requestCommonPayment
             String uri = "requestCommonPayment";
             String paySigMessage = uri + "&" + signDataJson;
             
@@ -192,11 +194,17 @@ public class WeixinPay implements Pay {
             
             log.info("【B2B paySig生成】");
             log.info("环境: {}", env == 1 ? "沙箱环境" : "现网环境");
-            log.info("使用的AppKey: {}", appKeyToUse.substring(0, 8) + "...");
+            log.info("使用的AppKey前8位: {}...", appKeyToUse.substring(0, 8));
             log.info("uri: {}", uri);
+            log.info("paySigMessage长度: {} 字符", paySigMessage.length());
             log.info("paySigMessage: {}", paySigMessage);
-            log.info("b2bAppKey: {}", b2bAppKey);
             log.info("paySig: {}", paySig);
+            log.info("paySig长度: {} 字符", paySig.length());
+            
+            // 验证签名格式（必须是小写十六进制）
+            if (!paySig.matches("[0-9a-f]{64}")) {
+                log.error("paySig格式错误！应该是64位小写十六进制字符串，实际: {}", paySig);
+            }
             
             // 设置到响应中
             payResponse.setCode(PayConstant.SUCCESS_NUM_VALUE)
