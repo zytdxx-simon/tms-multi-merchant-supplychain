@@ -173,8 +173,8 @@ public class WeixinPay implements Pay {
             log.info("signature: {}", signature);
             
             // 计算支付签名 paySig = HMAC-SHA256(appKey, uri + "&" + signData)
-            // 注意：根据微信官方文档，B2B支付的uri应该是完整的API路径
-            String uri = "/retail/B2b/requestCommonPayment";
+            // 注意：根据微信官方社区案例，调用wx.requestCommonPayment时，uri固定为requestCommonPayment（不包含路径前缀）
+            String uri = "requestCommonPayment";
             String paySigMessage = uri + "&" + signDataJson;
             
             // 根据env选择AppKey（env=0 现网AppKey, env=1 沙箱AppKey）
