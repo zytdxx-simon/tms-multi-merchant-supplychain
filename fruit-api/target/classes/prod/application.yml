@@ -105,13 +105,15 @@ wx:
     #微信公众号或者小程序等的appid
     app-id: wxdc5046c85ba40db2
     #微信支付商户号
-    mch-id: 1744600020
+    mch-id: 1742617927
     #微信支付商户密钥
     mch-key: FUZHONGWANGfuzhongwang1234567890
-    #微信B2B支付AppKey（用于B2B门店支付签名）
-    b2b-app-key: 9bhO2k1wUbsJNJDL2QoPi35zXjUytObU
+    #微信B2B支付AppKey（用于B2B门店支付签名）- 现网环境
+    b2b-app-key: SjXLnts36mBqg3ZTZBwVH6RxGtY6IQHn
+    #微信B2B支付AppKey（用于B2B门店支付签名）- 沙箱环境
+    sandbox-b2b-app-key: 16sUf7HSo8TcVkdKYDsc7Hw4nSyM2n23
     #微信B2B OfferID（用于B2B门店业务）
-    offer-id: 1450518213
+    offer-id: 1450497959
     #服务商模式下的子商户号
     sub-mch-id:
     # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）

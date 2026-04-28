@@ -13,8 +13,7 @@
     {
       "name": "wx.driver-miniapp.mp-config",
       "type": "com.baqiandou.fruit.common.platform.weixin.config.DriverWxMaProperties$MpConfig",
-      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.DriverWxMaProperties",
-      "sourceMethod": "public com.baqiandou.fruit.common.platform.weixin.config.DriverWxMaProperties.MpConfig getMpConfig() "
+      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.DriverWxMaProperties"
     },
     {
       "name": "wx.miniapp",
@@ -24,8 +23,7 @@
     {
       "name": "wx.miniapp.mp-config",
       "type": "com.baqiandou.fruit.common.platform.weixin.config.WxMaProperties$MpConfig",
-      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxMaProperties",
-      "sourceMethod": "public com.baqiandou.fruit.common.platform.weixin.config.WxMaProperties.MpConfig getMpConfig() "
+      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxMaProperties"
     },
     {
       "name": "wx.mp",
@@ -35,8 +33,7 @@
     {
       "name": "wx.mp.mp-config",
       "type": "com.baqiandou.fruit.common.platform.weixin.config.WxMpProperties$MpConfig",
-      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxMpProperties",
-      "sourceMethod": "public com.baqiandou.fruit.common.platform.weixin.config.WxMpProperties.MpConfig getMpConfig() "
+      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxMpProperties"
     },
     {
       "name": "wx.pay",
@@ -99,7 +96,8 @@
       "name": "wx.driver-miniapp.use-redis",
       "type": "java.lang.Boolean",
       "description": "是否使用redis存储access token",
-      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.DriverWxMaProperties"
+      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.DriverWxMaProperties",
+      "defaultValue": false
     },
     {
       "name": "wx.miniapp.mp-config.aes-key",
@@ -135,7 +133,8 @@
       "name": "wx.miniapp.use-redis",
       "type": "java.lang.Boolean",
       "description": "是否使用redis存储access token",
-      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxMaProperties"
+      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxMaProperties",
+      "defaultValue": false
     },
     {
       "name": "wx.mp.mp-config.aes-key",
@@ -165,7 +164,8 @@
       "name": "wx.mp.use-redis",
       "type": "java.lang.Boolean",
       "description": "是否使用redis存储access token",
-      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxMpProperties"
+      "sourceType": "com.baqiandou.fruit.common.platform.weixin.config.WxMpProperties",
+      "defaultValue": false
     },
     {
       "name": "wx.pay.app-id",

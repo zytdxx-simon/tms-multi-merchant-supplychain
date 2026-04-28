@@ -101,13 +101,15 @@ wx:
   # 支付配置
   pay:
     #微信公众号或者小程序等的appid
-    app-id: 123
+    app-id: wxdc5046c85ba40db2
     #微信支付商户号
-    mch-id: 123
+    mch-id: 1742617927
     #微信支付商户密钥
-    mch-key: 123
-    #微信B2B支付AppKey（用于B2B门店支付签名，测试环境）
-    b2b-app-key: test-b2b-app-key
+    mch-key: FUZHONGWANGfuzhongwang1234567890
+    #微信B2B支付AppKey（用于B2B门店支付签名）
+    b2b-app-key: SjXLnts36mBqg3ZTZBwVH6RxGtY6IQHn
+    #微信B2B OfferID（用于B2B门店业务）
+    offer-id: 1450497959
     #服务商模式下的子商户号
     sub-mch-id:
     # p12证书的位置，可以指定绝对路径，也可以指定类路径（以classpath:开头）

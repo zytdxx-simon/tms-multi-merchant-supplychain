@@ -114,7 +114,15 @@ public class WeixinPay implements Pay {
             Map<String, Object> signDataMap = new java.util.LinkedHashMap<>();
             signDataMap.put("mchid", wxPayService.getConfig().getMchId());
             signDataMap.put("out_trade_no", unifiedTradeRequest.getOrderNo());
-            signDataMap.put("description", unifiedTradeRequest.getBody());
+            
+            // 注意：description建议使用英文，避免中文编码问题导致签名错误
+            String description = unifiedTradeRequest.getBody();
+            // 如果包含中文，使用英文替代（仅用于签名，实际商品名称可在product_info中保留）
+            if (description != null && !description.matches("[\\x00-\\x7F]*")) {
+                description = "B2B_ORDER_GOODS";
+                log.info("【B2B支付】检测到中文描述，已替换为英文: {}", description);
+            }
+            signDataMap.put("description", description);
             
             // 金额信息（单位：分）
             Map<String, Object> amountMap = new java.util.LinkedHashMap<>();
@@ -124,6 +132,7 @@ public class WeixinPay implements Pay {
                 log.info("【测试环境】金额调整为1分");
             }
             amountMap.put("order_amount", orderAmount);
+            // 注意：部分成功案例中没有currency字段，但官方文档要求必须有，保留此字段
             amountMap.put("currency", "CNY");
             signDataMap.put("amount", amountMap);
             
